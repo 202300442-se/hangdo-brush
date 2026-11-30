@@ -838,3 +838,8 @@
     justify-self: stretch;
   }
 }
+
+/* 회사 패널 공장 사진: 세로로 잘릴 때 파란 롤 브러쉬가 보이도록 */
+#company .panel__media img {
+  object-position: 72% 50%;
+}
