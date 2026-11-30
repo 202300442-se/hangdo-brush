@@ -16,8 +16,11 @@
 - 회사 포지셔닝: 기성품 판매가 아닌 맞춤 개발. 적용 분야는 src/data/applications.ts(대표 확인분)만 사용.
 
 ## 기술
-- Next.js (App Router) + TypeScript. 지금은 `output: 'export'` 정적 빌드 + basePath `/hangdo-brush` → GitHub Pages. 11월에 같은 코드로 Vercel 이전.
-- 일반 CSS + 토큰(src/styles/tokens.css), Pretendard. 공개 사이트에 관리자 기능을 넣지 않는다(관리자는 별도 앱).
+- Next.js (App Router) + TypeScript. 운영 주소 https://hangdo-brush.vercel.app (Vercel CLI 배포, sieun-ops 계정).
+- 일반 CSS + 토큰(src/styles/tokens.css), Pretendard.
+- 관리자: /admin (바닥글 "관리자용 접속하기"). 비밀번호 + 인증앱 2단계. 데이터 보호는 Supabase RLS(admins 허용 목록 + aal2)가 맡는다. 화면 쪽 확인은 안내용일 뿐 보안 장치로 보지 않는다. (2026-11-30 결정)
+- 배포: Vercel(운영)은 서버 렌더링 + 60초 ISR. GitHub Pages는 STATIC_EXPORT=1 정적 사본(DB 없이 src/data/catalog.ts 기본 목록).
+- 브라우저에는 publishable 키만. service_role/secret 키는 쓰지 않는다.
 - UI → services/* → engine/provider 구조. UI에 추천 로직을 넣지 않는다.
 - 추가 의존성은 꼭 필요할 때만. UI 컴포넌트 라이브러리 사용 금지.
 - API 키·비밀값을 저장소에 넣지 않는다. 개인정보를 수집·저장하지 않는다.
