@@ -123,9 +123,6 @@ export default function Home() {
         <span className="xl__orb" aria-hidden="true">
           <Photo id="roll-brass-wire" sizes="(min-width: 880px) 40vw, 80vw" decorative />
         </span>
-        <span className="xl__ghost" aria-hidden="true">
-          <Photo id="wheel-knot-set-b" sizes="(min-width: 880px) 50vw, 90vw" decorative />
-        </span>
         <div className="container xl__inner reveal">
           <h2 id="xl-title" className="xl__title" translate="no">
             <span className="xl__line">CUSTOM BRUSH</span>
