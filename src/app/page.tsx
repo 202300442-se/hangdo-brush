@@ -58,21 +58,38 @@ export default function Home() {
         </a>
       </section>
 
-      {/* 02 회사소개 */}
-      <section id="company" className="panel snap" aria-labelledby="company-title">
-        <div className="container panel__solo">
-          <div className="panel__copy reveal">
-            <p className="eyebrow">회사소개</p>
-            <h2 id="company-title" className="h1 scroll-ink">
-              제품을 고르는 것이 아니라,
-              <br />
-              공정에 맞게 개발합니다.
-            </h2>
-            <p className="lead">
-              같은 철강 공정이라도 표면을 닦을지, 물기를 걷어낼지에 따라 전혀 다른 브러쉬가 필요합니다. 항도제일특수브러쉬는
-              고객이 무엇을 해결하려는지부터 묻고, 30년 넘게 쌓은 경험으로 대표가 직접 소재와 구조를 제안합니다.
+      {/* 02 회사소개 — 큰 영문 제목 + 원형 버튼 + 가장자리에 걸친 휠 브러쉬(달처럼) */}
+      <section id="company" className="panel about snap" aria-labelledby="company-title">
+        <span className="about__moon" aria-hidden="true">
+          <Photo id="wheel-knot-hangdo-mark" sizes="(min-width: 900px) 46vw, 90vw" decorative />
+        </span>
+        <div className="container about__inner">
+          <div className="about__top reveal">
+            <p className="about__en" translate="no">
+              ABOUT HANGDO
             </p>
-            <dl className="facts">
+            <Link href="/company/" className="circle-link">
+              <span className="circle-link__text">VIEW MORE</span>
+              <span className="sr-only"> — 회사소개 자세히 보기</span>
+              <svg className="circle-link__arrow" width="44" height="12" viewBox="0 0 44 12" aria-hidden="true" focusable="false">
+                <path d="M0 6h42M37 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+            </Link>
+          </div>
+          <div className="about__body reveal">
+            <div className="about__copy">
+              <p className="eyebrow">회사소개</p>
+              <h2 id="company-title" className="h2">
+                제품을 고르는 것이 아니라,
+                <br />
+                공정에 맞게 개발합니다.
+              </h2>
+              <p className="lead">
+                같은 철강 공정이라도 표면을 닦을지, 물기를 걷어낼지에 따라 전혀 다른 브러쉬가 필요합니다. 항도제일특수브러쉬는
+                고객이 무엇을 해결하려는지부터 묻고, 30년 넘게 쌓은 경험으로 대표가 직접 소재와 구조를 제안합니다.
+              </p>
+            </div>
+            <dl className="facts about__facts">
               <div>
                 <dt>Since</dt>
                 <dd>
@@ -96,9 +113,6 @@ export default function Home() {
                 <dd>Busan, Korea</dd>
               </div>
             </dl>
-            <Link href="/company/" className="panel__more">
-              회사소개 자세히 보기 →
-            </Link>
           </div>
         </div>
       </section>
@@ -107,7 +121,10 @@ export default function Home() {
       <section id="engineering" className="xl snap" aria-labelledby="xl-title">
         <span className="xl__circle" aria-hidden="true" />
         <span className="xl__orb" aria-hidden="true">
-          <Photo id="roll-knot-wire-top" sizes="(min-width: 880px) 40vw, 80vw" decorative />
+          <Photo id="roll-brass-wire" sizes="(min-width: 880px) 40vw, 80vw" decorative />
+        </span>
+        <span className="xl__ghost" aria-hidden="true">
+          <Photo id="wheel-knot-set-b" sizes="(min-width: 880px) 50vw, 90vw" decorative />
         </span>
         <div className="container xl__inner reveal">
           <h2 id="xl-title" className="xl__title" translate="no">
@@ -131,6 +148,9 @@ export default function Home() {
 
       {/* 04 제작문의 — 하단에 두 가지 선택지 */}
       <section id="inquiry" className="panel inquiry snap" aria-labelledby="inquiry-title">
+        <span className="inquiry__bg" aria-hidden="true">
+          <Photo id="p-spiral-blue-1" sizes="100vw" decorative />
+        </span>
         <div className="container">
           <div className="inquiry__head reveal">
             <p className="eyebrow">제작문의</p>

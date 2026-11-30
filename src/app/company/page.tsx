@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHead } from "@/components/PageHead";
 import { Photo } from "@/components/Photo";
 import { company, history } from "@/data/company";
 import "@/styles/home.css";
@@ -14,11 +13,24 @@ export const metadata: Metadata = {
 export default function CompanyPage() {
   return (
     <>
-      <PageHead eyebrow="Company" title={<>공정의 완성도를 높이는<br />브러쉬 솔루션 기업</>}>
-        <p className="lead">
-          {company.nameKo}({company.nameEn})는 {company.founded}년부터 산업 현장에 맞춘 브러쉬를 제작해 왔습니다.
-        </p>
-      </PageHead>
+      <section className="co-hero">
+        <span className="co-hero__moon" aria-hidden="true">
+          <Photo id="wheel-knot-set-b" sizes="(min-width: 900px) 50vw, 90vw" decorative priority />
+        </span>
+        <div className="container co-hero__inner">
+          <p className="co-hero__en" translate="no">
+            COMPANY
+          </p>
+          <h1 className="h1">
+            공정의 완성도를 높이는
+            <br />
+            브러쉬 솔루션 기업
+          </h1>
+          <p className="lead">
+            {company.nameKo}({company.nameEn})는 {company.founded}년부터 산업 현장에 맞춘 브러쉬를 제작해 왔습니다.
+          </p>
+        </div>
+      </section>
 
       <section className="section ceo" aria-labelledby="ceo-title">
         <div className="ceo__bg" aria-hidden="true">
@@ -26,7 +38,7 @@ export default function CompanyPage() {
         </div>
         <div className="container ceo__inner">
           <div className="prose">
-            <p className="eyebrow">CEO Message</p>
+            <p className="ceo__en" translate="no">CEO MESSAGE</p>
             <h2 id="ceo-title" className="h2">대표 인사말</h2>
             <p>안녕하십니까. {company.nameKo} 대표 {company.ceo}입니다.</p>
             <p>

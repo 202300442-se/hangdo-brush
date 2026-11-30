@@ -1054,3 +1054,149 @@
     gap: var(--space-4);
   }
 }
+
+/* ===== 2026-12-01 피드백: 참고 사이트처럼 큰 영문 제목 + 원형 버튼 + 가장자리 원형 이미지 ===== */
+
+/* 회사소개: 연회색 바탕 + 오른쪽 위에 걸친 휠 브러쉬(달처럼) */
+.panel.about {
+  background: radial-gradient(120% 90% at 0% 100%, #f4f3f1 0%, #e9e8e6 55%, #e2e1df 100%);
+}
+.about__moon {
+  position: absolute;
+  top: -18%;
+  right: -12%;
+  width: clamp(420px, 52vw, 900px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  box-shadow: -40px 40px 120px rgb(0 0 0 / 0.08);
+}
+.about__moon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+  transform: scale(1.35);
+  filter: grayscale(1) contrast(1.05);
+}
+.about__inner {
+  position: relative;
+  display: grid;
+  gap: clamp(2.5rem, 6vh, 5rem);
+}
+.about__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+.about__en {
+  font-size: clamp(2.6rem, 1rem + 6vw, 6.2rem);
+  font-weight: var(--fw-black);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: #111;
+}
+.about__top .circle-link {
+  border-color: rgb(17 17 17 / 0.22);
+  background: rgb(255 255 255 / 0.35);
+}
+.about__body {
+  display: grid;
+  gap: var(--space-6);
+  align-items: end;
+}
+@media (min-width: 900px) {
+  .about__body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-9);
+  }
+}
+.about__copy {
+  display: grid;
+  gap: var(--space-4);
+}
+.about__copy .lead {
+  color: #3d433f;
+}
+.about__facts {
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  padding: var(--space-3) var(--space-5);
+}
+@media (max-width: 640px) {
+  .about__moon {
+    top: -6%;
+    right: -40%;
+    width: 110vw;
+    opacity: 0.35;
+  }
+}
+
+/* 커스텀 엔지니어링: 왼쪽 아래 황동 롤(행성) + 오른쪽 아주 옅은 휠 브러쉬 */
+.xl__orb img {
+  filter: sepia(0.25) saturate(0.9) brightness(1.05);
+  opacity: 0.95;
+}
+.xl__ghost {
+  position: absolute;
+  top: 50%;
+  right: -8%;
+  width: clamp(380px, 46vw, 820px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translateY(-50%);
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.xl__ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+@media (max-width: 640px) {
+  .xl__ghost {
+    display: none;
+  }
+}
+
+/* 제작문의: 옅은 공장 사진 배경 */
+.panel.inquiry {
+  position: relative;
+  isolation: isolate;
+}
+.inquiry__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.inquiry__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.6);
+  opacity: 0.16;
+}
+.inquiry__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(246 246 244 / 0.95) 0%, rgb(246 246 244 / 0.55) 55%, rgb(246 246 244 / 0.9) 100%);
+}
+/* 회사소개 원형 이미지: VIEW MORE 버튼과 겹치지 않게 더 오른쪽 위로 */
+@media (min-width: 641px) {
+  .about__moon {
+    top: -32%;
+    right: -16%;
+    width: clamp(400px, 46vw, 820px);
+    opacity: 0.42;
+  }
+}
