@@ -249,9 +249,6 @@
     transform 0.6s var(--ease-out),
     opacity 0.45s ease;
 }
-.pcard__alt {
-  opacity: 0;
-}
 .pcard__count {
   position: absolute;
   right: var(--space-2);
@@ -270,9 +267,6 @@
   }
 }
 @media (hover: hover) {
-  .pcard:hover .pcard__alt {
-    opacity: 1;
-  }
   .pcard:hover .pcard__name,
   .rail__link:hover .rail__name {
     text-decoration: underline;
@@ -489,4 +483,41 @@
 }
 .pdp__buyer-title {
   font-weight: var(--fw-bold);
+}
+
+/* 목록 카드 사진 자동 넘김 (CardPhotos) */
+.card-photos {
+  position: absolute;
+  inset: 0;
+}
+.card-photos img {
+  opacity: 0;
+  transition:
+    opacity 0.9s ease,
+    transform 0.6s var(--ease-out);
+}
+.card-photos img.is-on {
+  opacity: 1;
+}
+.card-photos__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 1;
+  display: flex;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.38);
+  transform: translateX(-50%);
+}
+.card-photos__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  transition: background-color 0.3s ease;
+}
+.card-photos__dots span.is-on {
+  background: #fff;
 }

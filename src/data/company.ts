@@ -10,7 +10,7 @@ export const company = {
   foundedDate: "1992-10-25",
   address: "부산광역시 강서구 대저2동 2424-1",
   phone: "051-315-4012",
-  fax: "051-315-4012", // TODO: 팩스 번호가 전화와 동일한지 확인 필요
+  fax: "051-315-4013", // 출처: 기존 회사 홈페이지 찾아오시는 길 (2026-11-30 확인). TODO: 대표 최종 확인
   email: "hokim18@nate.com",
   kakaoChannel: "https://pf.kakao.com/_qezQn",
   kakaoChat: "https://pf.kakao.com/_qezQn/chat",

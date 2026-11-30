@@ -846,3 +846,211 @@
 #company .panel__media img {
   object-position: 72% 50%;
 }
+
+/* ===== 2026-11-30 피드백: 홈 정리 ===== */
+
+/* 회사소개: 사진 없이 글 + 숫자만 (왼쪽 글, 오른쪽 숫자) */
+.panel__solo {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .panel__solo .panel__copy {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--space-9);
+    align-items: center;
+  }
+  .panel__solo .panel__copy > :not(.facts) {
+    grid-column: 1;
+  }
+  .panel__solo .facts {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+}
+
+/* 제작문의: 한 화면에 들어오도록 크기 축소 */
+.panel.inquiry .container {
+  gap: var(--space-6);
+}
+.panel.inquiry .h1 {
+  font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem);
+}
+.panel.inquiry .inquiry__head {
+  gap: var(--space-3);
+}
+.panel.inquiry .inquiry-option {
+  min-height: 150px;
+  padding: var(--space-5) var(--space-6);
+}
+.panel.inquiry .inquiry-option__value {
+  font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem);
+}
+
+/* 브러쉬·제품: 흰 배경 쇼케이스 (풍산 사업 소개 방식) */
+.showcase-band {
+  background: var(--white);
+  padding-block: var(--space-8);
+}
+.showcase-head {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.showcase-head__en {
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  color: #c3c8c4;
+  line-height: 1.1;
+}
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(0, 2.2fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.showcase__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+.showcase__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease, padding-left 0.3s var(--ease-out);
+}
+.showcase__tab[aria-pressed="true"] {
+  color: var(--black);
+  font-weight: var(--fw-bold);
+  padding-left: var(--space-4);
+}
+.showcase__tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.showcase__num {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: #9aa19c;
+}
+.showcase__tab[aria-pressed="true"] .showcase__num {
+  color: var(--color-accent);
+}
+.showcase__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+}
+.showcase__media {
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+  background: var(--gray-100);
+}
+.showcase__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: showcase-in 0.5s var(--ease-out);
+}
+@keyframes showcase-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase__media img {
+    animation: none;
+  }
+}
+.showcase__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+}
+.showcase__copy {
+  display: grid;
+  gap: var(--space-3);
+  align-content: center;
+}
+.showcase__en {
+  font-size: 0.875rem;
+  font-weight: var(--fw-semibold);
+  color: #b59a4a;
+  letter-spacing: 0.02em;
+}
+.showcase__title {
+  font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.4rem);
+  font-weight: var(--fw-black);
+  letter-spacing: -0.02em;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.showcase__uses {
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.showcase__more {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+}
+@media (max-width: 899px) {
+  .showcase {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+  .showcase__list {
+    display: flex;
+    overflow-x: auto;
+    gap: var(--space-2);
+    border-top: 0;
+    padding-bottom: var(--space-2);
+    scrollbar-width: none;
+  }
+  .showcase__list li {
+    flex: none;
+  }
+  .showcase__tab,
+  .showcase__tab[aria-pressed="true"] {
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .showcase__tab[aria-pressed="true"] {
+    background: var(--black);
+    border-color: var(--black);
+    color: #fff;
+  }
+  .showcase__num {
+    display: none;
+  }
+  .showcase__panel {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}

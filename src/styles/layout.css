@@ -158,69 +158,146 @@
   }
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer (풍산 스타일: 바로가기 칸 + 회사 정보, 모든 페이지 같은 크기) ---------- */
 .site-footer {
   background: var(--black);
-  color: #c9cec9;
-  padding-top: var(--space-8);
-  font-size: var(--fs-sm);
+  color: #a9b0ab;
+  padding-block: var(--space-7) var(--space-6);
+  font-size: 0.875rem;
 }
 .site-footer a {
-  color: var(--white);
-}
-.site-footer__grid {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-}
-@media (min-width: 880px) {
-  .site-footer__grid {
-    grid-template-columns: 1.2fr 1.5fr 1.6fr;
-  }
-}
-.site-footer__name {
-  color: var(--white);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-}
-.site-footer__en {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: var(--fs-xs);
-}
-.site-footer__info {
-  font-style: normal;
-  display: grid;
-  gap: var(--space-1);
-}
-.site-footer__notes {
-  display: grid;
-  gap: var(--space-2);
-  color: #a3aaa5;
-}
-.site-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-7);
-  padding-block: var(--space-5);
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-  color: #8a918c;
-}
-.site-footer__admin {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  color: #8a918c;
-  font-size: 0.8125rem;
+  color: #e8ebe8;
   text-decoration: none;
 }
-.site-footer__admin:hover {
+.site-footer a:hover {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.ft-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+}
+.ft-links li {
+  border-right: 1px solid rgb(255 255 255 / 0.16);
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+.site-footer .ft-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  color: #f2f4f2;
+  font-size: 0.9375rem;
+  font-weight: var(--fw-semibold);
+  transition: background-color 0.2s ease;
+}
+.site-footer .ft-link:hover {
+  background: rgb(255 255 255 / 0.06);
+  text-decoration: none;
+}
+.ft-link:focus-visible {
+  outline: 2px solid #9fd38a;
+  outline-offset: -2px;
+}
+.ft-link__icon {
+  flex: none;
+  fill: none;
+  stroke: #9fd38a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ft-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+.ft-name {
+  color: #fff;
+  font-weight: var(--fw-bold);
+  margin-bottom: var(--space-3);
+}
+.ft-name span {
+  margin-left: 6px;
+  font-weight: var(--fw-regular);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a918c;
+}
+.ft-address {
+  font-style: normal;
+}
+.ft-address dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.ft-address dl > div {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: var(--space-3);
+}
+.ft-address dt {
+  color: #7d847f;
+}
+.ft-address dd {
+  margin: 0;
+  color: #e8ebe8;
+  font-variant-numeric: tabular-nums;
+}
+.ft-meta {
+  margin-top: var(--space-3);
+  font-size: 0.8125rem;
+  color: #7d847f;
+}
+.ft-side {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+  text-align: right;
+}
+.ft-policy {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: var(--fw-semibold);
+}
+.ft-policy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.ft-policy span {
+  color: #4b524d;
+}
+.ft-copy {
+  font-size: 0.75rem;
+  color: #6e756f;
+}
+@media (max-width: 699px) {
+  .ft-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .site-footer .ft-link {
+    justify-content: flex-start;
+    font-size: 0.875rem;
+  }
+  .ft-side {
+    justify-items: start;
+    text-align: left;
+  }
 }
 
 /* ---------- Page head ---------- */

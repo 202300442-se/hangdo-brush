@@ -533,3 +533,84 @@
 .gallery-group + .gallery-group {
   margin-top: var(--space-8);
 }
+
+/* 회사소개: 대표 인사말 — 브러쉬 사진은 아주 옅은 배경으로 (2026-11-30 피드백) */
+.ceo {
+  position: relative;
+  overflow: clip;
+}
+.ceo__bg {
+  position: absolute;
+  top: 50%;
+  right: -6%;
+  width: min(62vw, 820px);
+  aspect-ratio: 3 / 2;
+  opacity: 0.09;
+  transform: translateY(-50%);
+  pointer-events: none;
+  filter: grayscale(1);
+}
+.ceo__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ceo__inner {
+  position: relative;
+}
+.ceo .prose {
+  max-width: 720px;
+}
+
+/* 회사소개: 찾아오시는 길 — 버튼 바로 아래 지도 */
+.loc {
+  display: grid;
+  gap: var(--space-5);
+}
+.loc__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.loc__map {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  border: var(--border-1);
+  background: var(--gray-100);
+  overflow: clip;
+}
+.loc__map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@media (max-width: 699px) {
+  .loc__map {
+    aspect-ratio: 4 / 3;
+  }
+}
+.loc__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-7);
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-1);
+}
+.loc__info > div {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.loc__info dt {
+  font-weight: var(--fw-bold);
+}
+.loc__info dd {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

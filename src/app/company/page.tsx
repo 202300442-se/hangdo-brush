@@ -20,11 +20,11 @@ export default function CompanyPage() {
         </p>
       </PageHead>
 
-      <section className="section" aria-labelledby="ceo-title">
-        <div className="container split">
-          <div className="split__media media">
-            <Photo id="wheel-knot-hangdo-mark" sizes="(min-width: 880px) 45vw, 100vw" />
-          </div>
+      <section className="section ceo" aria-labelledby="ceo-title">
+        <div className="ceo__bg" aria-hidden="true">
+          <Photo id="wheel-knot-hangdo-mark" sizes="60vw" decorative />
+        </div>
+        <div className="container ceo__inner">
           <div className="prose">
             <p className="eyebrow">CEO Message</p>
             <h2 id="ceo-title" className="h2">대표 인사말</h2>
@@ -73,32 +73,14 @@ export default function CompanyPage() {
       </section>
 
       <section className="section" aria-labelledby="location-title">
-        <div className="container split">
-          <div className="prose">
-            <p className="eyebrow">Location</p>
-            <h2 id="location-title" className="h2">찾아오시는 길</h2>
-            <dl className="info-list">
-              <div>
-                <dt>주소</dt>
-                <dd>{company.address}</dd>
-              </div>
-              <div>
-                <dt>전화</dt>
-                <dd>
-                  <a href={`tel:${company.phone}`}>{company.phone}</a>
-                </dd>
-              </div>
-              <div>
-                <dt>팩스</dt>
-                <dd>{company.fax}</dd>
-              </div>
-              <div>
-                <dt>이메일</dt>
-                <dd>
-                  <a href={`mailto:${company.email}`}>{company.email}</a>
-                </dd>
-              </div>
-            </dl>
+        <div className="container loc">
+          <div className="loc__head">
+            <div>
+              <p className="eyebrow">Location</p>
+              <h2 id="location-title" className="h2">
+                찾아오시는 길
+              </h2>
+            </div>
             <div className="btn-row">
               <a className="btn btn--primary" href={company.naverMap} target="_blank" rel="noopener noreferrer">
                 네이버지도에서 보기<span className="sr-only"> (새 창)</span>
@@ -108,9 +90,41 @@ export default function CompanyPage() {
               </Link>
             </div>
           </div>
-          <div className="split__media media">
-            <Photo id="wire-spools" sizes="(min-width: 880px) 45vw, 100vw" />
+          <div className="loc__map">
+            <iframe
+              title={`${company.nameKo} 위치 지도 — ${company.address}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(company.address)}&hl=ko&z=16&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
           </div>
+          <dl className="loc__info">
+            <div>
+              <dt>주소</dt>
+              <dd>{company.address}</dd>
+            </div>
+            <div>
+              <dt>사업자등록번호</dt>
+              <dd>{company.bizNo}</dd>
+            </div>
+            <div>
+              <dt>대표번호</dt>
+              <dd>
+                <a href={`tel:${company.phone}`}>{company.phone}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>팩스</dt>
+              <dd>{company.fax}</dd>
+            </div>
+            <div>
+              <dt>이메일</dt>
+              <dd>
+                <a href={`mailto:${company.email}`}>{company.email}</a>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
     </>

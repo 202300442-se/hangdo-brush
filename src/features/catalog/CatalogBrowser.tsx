@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { catalogCategories, categoryName, type CatalogCategoryId, type CatalogProduct } from "@/data/catalog";
-import { catalogSrc, catalogSrcSet } from "@/lib/asset";
+import { CardPhotos } from "./CardPhotos";
 import { filterProducts, paginate, type CatalogFilter } from "./paginate";
 
 const isCategory = (v: string | null): v is CatalogCategoryId => !!v && catalogCategories.some((c) => c.id === v);
@@ -93,37 +93,12 @@ export function CatalogBrowser({ products: catalogProducts }: { products: Catalo
         </div>
       ) : (
         <ul role="list" className="catalog__grid">
-          {view.items.map((p) => (
+          {view.items.map((p, idx) => (
             <li key={p.id}>
               <Link href={`/products/${p.id}/`} className="pcard">
                 <span className="pcard__media">
-                  <img
-                    src={catalogSrc(p.images[0].id, 800)}
-                    srcSet={catalogSrcSet(p.images[0].id)}
-                    sizes="(min-width: 1100px) 270px, (min-width: 700px) 30vw, 46vw"
-                    alt=""
-                    width={800}
-                    height={800}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  {p.images[1] && (
-                    <img
-                      className="pcard__alt"
-                      src={catalogSrc(p.images[1].id, 800)}
-                      alt=""
-                      width={800}
-                      height={800}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  {p.images.length > 1 && (
-                    <span className="pcard__count">
-                      <span className="sr-only">사진 </span>
-                      {p.images.length}장
-                    </span>
-                  )}
+                  <CardPhotos images={p.images} offset={idx} sizes="(min-width: 1100px) 270px, (min-width: 700px) 30vw, 46vw" />
+                  {p.images.length > 1 && <span className="sr-only">사진 {p.images.length}장</span>}
                 </span>
                 <span className="pcard__cat">{categoryName(p.category)}</span>
                 <span className="pcard__name">{p.name}</span>

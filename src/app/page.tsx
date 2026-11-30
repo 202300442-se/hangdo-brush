@@ -5,6 +5,7 @@ import { MaterialChips } from "@/components/MaterialChips";
 import { SectionDots } from "@/components/SectionDots";
 import { FullPageScroll } from "@/components/FullPageScroll";
 import { SplitWords } from "@/components/SplitWords";
+import { BrushShowcase } from "@/components/BrushShowcase";
 import { Photo } from "@/components/Photo";
 import { brushTypes } from "@/data/brushTypes";
 import { company } from "@/data/company";
@@ -14,12 +15,12 @@ import "@/styles/home.css";
 import "@/styles/pages.css";
 import "@/styles/snap.css";
 
-// 홈 스크롤 순서: 배경 영상 → 회사소개 → 찾아오시는 길 → 커스텀 엔지니어링 → 제작문의 → 브러쉬·제품 → 소재·기술
+// 홈 스크롤 순서: 배경 영상 → 회사소개 → 커스텀 엔지니어링 → 제작문의 → 브러쉬·제품 → 소재·기술
+// (찾아오시는 길은 회사소개 페이지에만 — 2026-11-30 피드백)
 // 넓은 화면에서는 한 번 스크롤할 때마다 화면 한 장씩 넘어간다 (snap.css + FullPageScroll)
 const SECTIONS = [
   { id: "top", label: "처음" },
   { id: "company", label: "회사소개" },
-  { id: "location", label: "찾아오시는 길" },
   { id: "engineering", label: "커스텀 엔지니어링" },
   { id: "inquiry", label: "제작문의" },
   { id: "brushes", label: "브러쉬·제품" },
@@ -59,7 +60,7 @@ export default function Home() {
 
       {/* 02 회사소개 */}
       <section id="company" className="panel snap" aria-labelledby="company-title">
-        <div className="container panel__split">
+        <div className="container panel__solo">
           <div className="panel__copy reveal">
             <p className="eyebrow">회사소개</p>
             <h2 id="company-title" className="h1 scroll-ink">
@@ -98,50 +99,6 @@ export default function Home() {
             <Link href="/company/" className="panel__more">
               회사소개 자세히 보기 →
             </Link>
-          </div>
-          <div className="panel__media">
-            <Photo id="factory-floor-rolls" sizes="(min-width: 880px) 50vw, 100vw" />
-          </div>
-        </div>
-      </section>
-
-      {/* 03 찾아오시는 길 */}
-      <section id="location" className="panel panel--dark on-dark snap" aria-labelledby="location-title">
-        <div className="panel__bg scroll-zoom-bg" aria-hidden="true">
-          <Photo id="wire-spools" sizes="100vw" decorative />
-        </div>
-        <div className="container panel__inner reveal">
-          <p className="eyebrow">찾아오시는 길</p>
-          <h2 id="location-title" className="h1">
-            <SplitWords lines={["설계부터 제작까지,", "한 공장에서 완성합니다."]} />
-          </h2>
-          <p className="lead loc-lead">항도제일특수브러쉬, 우리에게 불가능은 없습니다.</p>
-          <dl className="loc-list">
-            <div>
-              <dt>주소</dt>
-              <dd>{company.address}</dd>
-            </div>
-            <div>
-              <dt>전화</dt>
-              <dd>
-                <a href={`tel:${company.phone}`}>{company.phone}</a>
-              </dd>
-            </div>
-            <div>
-              <dt>이메일</dt>
-              <dd>
-                <a href={`mailto:${company.email}`}>{company.email}</a>
-              </dd>
-            </div>
-          </dl>
-          <div className="btn-row">
-            <a className="btn btn--light btn--arrow" href={company.naverMap} target="_blank" rel="noopener noreferrer">
-              <span>네이버지도에서 보기</span>
-              <svg className="btn__arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              </svg>
-              <span className="sr-only"> (새 창)</span>
-            </a>
           </div>
         </div>
       </section>
@@ -207,35 +164,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 05 브러쉬·제품 */}
-      <section id="brushes" className="section section--dark on-dark products-band snap" aria-labelledby="types-title">
+      {/* 05 브러쉬·제품 — 흰 배경, 한 화면에서 9종을 골라 보기 */}
+      <section id="brushes" className="section showcase-band snap" aria-labelledby="types-title">
         <div className="container">
-          <div className="band-head reveal">
-            <p className="eyebrow">브러쉬·제품</p>
-            <h2 id="types-title" className="h1">
-              <SplitWords lines={["공정마다 다른 브러쉬,", "종류별 적용 분야"]} />
+          <div className="showcase-head reveal">
+            <p className="showcase-head__en" translate="no">
+              BRUSH FOR EVERY PROCESS
+            </p>
+            <h2 id="types-title" className="h2">
+              공정마다 다른 브러쉬
             </h2>
           </div>
-          <ul role="list" className="type-grid">
-            {brushTypes.map((t, i) => (
-              <li key={t.id} className="type-tile reveal" style={{ ["--d" as string]: `${(i % 3) * 120}ms` }}>
-                <Link href={`/products/#${t.id}`} className="type-tile__link">
-                  {t.photo ? (
-                    <span className="type-tile__media type-tile__media--parallax">
-                      <Photo id={t.photo} sizes="(min-width: 880px) 33vw, 100vw" decorative />
-                    </span>
-                  ) : (
-                    <span className="type-tile__media type-tile__media--plain" aria-hidden="true" />
-                  )}
-                  <span className="type-tile__body">
-                    <span className="type-tile__num">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="type-tile__name">{t.name}</span>
-                    <span className="type-tile__uses">{t.uses.slice(0, 3).join(" · ")}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <BrushShowcase types={brushTypes} />
         </div>
       </section>
 
