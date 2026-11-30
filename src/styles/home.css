@@ -526,7 +526,10 @@
   font-size: var(--fs-sm);
 }
 
-/* 첫 화면 캐치프레이즈 */
+/* 첫 화면 캐치프레이즈 — '동작 줄이기'에서도 두 줄로 (그전엔 "해결하는Brush"로 붙어 보였음) */
+.hero__line {
+  display: block;
+}
 .hero__line--en {
   font-family: var(--font-en);
   letter-spacing: -0.04em;
