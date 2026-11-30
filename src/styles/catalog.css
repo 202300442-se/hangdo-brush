@@ -1,0 +1,492 @@
+/* =========================================================
+   제품 카탈로그: 대표 제품 줄, 분류 탭, 4×3 격자, 페이지 번호, 사진 슬라이드
+   ========================================================= */
+
+.catalog-section {
+  padding-top: var(--space-7);
+}
+.catalog__head {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.catalog__head--all {
+  margin-top: var(--space-9);
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+/* ---------- 공통: 원형 화살표 ---------- */
+.carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.94);
+  color: var(--black);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s ease,
+    opacity 0.25s ease;
+}
+.carousel__arrow svg,
+.carousel__pause svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carousel__pause svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+.carousel__arrow--prev {
+  left: var(--space-3);
+}
+.carousel__arrow--next {
+  right: var(--space-3);
+}
+.carousel__arrow[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .carousel__arrow:hover {
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+    transform: translateY(-50%) scale(1.06);
+  }
+}
+.carousel__arrow:focus-visible,
+.carousel__dot:focus-visible,
+.carousel__pause:focus-visible,
+.carousel__track:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 대표 제품 줄 ---------- */
+.rail {
+  position: relative;
+}
+.rail__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--space-3)) / 4);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.rail__track::-webkit-scrollbar {
+  display: none;
+}
+.rail__item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.rail__link {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+.rail__media {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: clip;
+  background: var(--gray-100);
+}
+.rail__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+.rail__rank {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  background: var(--black);
+  color: #fff;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.rail__cat,
+.pcard__cat {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.rail__name,
+.pcard__name {
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.rail__arrow {
+  top: calc(50% - 28px);
+}
+.rail__arrow.carousel__arrow--prev {
+  left: -14px;
+}
+.rail__arrow.carousel__arrow--next {
+  right: -14px;
+}
+@media (max-width: 899px) {
+  .rail__track {
+    grid-auto-columns: 44%;
+  }
+}
+@media (max-width: 599px) {
+  .rail__track {
+    grid-auto-columns: 68%;
+  }
+  .rail__arrow {
+    display: none;
+  }
+}
+
+/* ---------- 분류 탭 ---------- */
+.catalog__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.catalog__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border: var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.catalog__tab[aria-pressed="true"] {
+  background: var(--black);
+  border-color: var(--black);
+  color: #fff;
+}
+.catalog__tab:focus-visible,
+.pager__btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.catalog__n {
+  font-size: 0.8125rem;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.catalog__status {
+  min-height: 1.5em;
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- 4×3 격자 ---------- */
+.catalog__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 1099px) {
+  .catalog__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .catalog__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+}
+.pcard {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+.pcard__media {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: clip;
+  background: var(--gray-100);
+}
+.pcard__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.6s var(--ease-out),
+    opacity 0.45s ease;
+}
+.pcard__alt {
+  opacity: 0;
+}
+.pcard__count {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.62);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: var(--fw-semibold);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pcard:hover .pcard__media img,
+  .rail__link:hover .rail__media img {
+    transform: scale(1.04);
+  }
+}
+@media (hover: hover) {
+  .pcard:hover .pcard__alt {
+    opacity: 1;
+  }
+  .pcard:hover .pcard__name,
+  .rail__link:hover .rail__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.pcard:focus-visible,
+.rail__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* ---------- 빈 결과 ---------- */
+.catalog__empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-8) var(--space-6);
+  border: var(--border-1);
+  background: var(--color-bg-subtle);
+}
+.catalog__empty-title {
+  font-size: 1.125rem;
+  font-weight: var(--fw-bold);
+}
+.catalog__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* ---------- 페이지 번호 ---------- */
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+.pager__btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: var(--border-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pager__btn[aria-current="page"] {
+  background: var(--black);
+  border-color: var(--black);
+  color: #fff;
+}
+.pager__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ---------- 사진 슬라이드 (제품 상세) ---------- */
+.carousel {
+  position: relative;
+  min-width: 0;
+}
+.carousel__track {
+  display: flex;
+  aspect-ratio: 4 / 3;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  background: var(--gray-100);
+}
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+.carousel__slide {
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.carousel__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.carousel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.carousel__dots {
+  display: flex;
+  gap: 2px;
+}
+.carousel__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.carousel__dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gray-300);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s var(--ease-out);
+}
+.carousel__dot[aria-current="true"]::before {
+  background: var(--black);
+  transform: scale(1.2);
+}
+.carousel__count {
+  min-width: 3.5em;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.carousel__pause {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: var(--border-1);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.carousel__pause svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 599px) {
+  .carousel__arrow {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ---------- 제품 상세 ---------- */
+.pdp {
+  padding-top: calc(var(--header-h) + var(--space-6));
+}
+.pdp__crumbs {
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
+}
+.pdp__crumbs a {
+  color: inherit;
+}
+.pdp__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+@media (max-width: 959px) {
+  .pdp__grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+.pdp__info {
+  display: grid;
+  gap: var(--space-4);
+}
+.pdp__name {
+  text-wrap: balance;
+}
+.pdp__facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-4);
+  border-block: var(--border-1);
+}
+.pdp__facts > div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: var(--space-3);
+}
+.pdp__facts dt {
+  font-weight: var(--fw-semibold);
+}
+.pdp__facts dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.pdp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.pdp__buyer {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-subtle);
+}
+.pdp__buyer-title {
+  font-weight: var(--fw-bold);
+}

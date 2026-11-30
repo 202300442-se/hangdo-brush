@@ -34,18 +34,21 @@ export const brushTypes: BrushType[] = [
     name: "스파이럴 롤 브러쉬",
     structure: "띠 형태의 브러쉬를 축에 나선형으로 감아, 폭과 밀도를 자유롭게 설계하는 롤 브러쉬",
     uses: ["철강 표면 세척", "철강 물기 제거", "농산물 세척 (무 등)", "수산물 세척 (가리비 등)", "컨베이어 세척"],
+    photo: "p-spiral-blue-1",
   },
   {
     id: "strip",
     name: "스트립 브러쉬",
     structure: "일자형 채널에 모를 고정한 브러쉬로, 길이를 자유롭게 맞추는 형태",
     uses: ["설비 틈새 밀폐·분진 차단", "셔터·도어 하부 차단", "컨베이어 가이드·이송", "낙하물 차단"],
+    photo: "p-strip-1",
   },
   {
     id: "carwash",
     name: "세차솔 브러쉬",
     structure: "자동 세차 설비에 장착하는 대형 회전 브러쉬",
     uses: ["버스 세척", "철도 차량 세척", "자동세차기"],
+    photo: "p-carwash-large-1",
   },
   {
     id: "punching",
@@ -59,7 +62,7 @@ export const brushTypes: BrushType[] = [
     name: "와이어 브러쉬",
     structure: "스틸·스테인리스·황동 와이어로 만든 휠·컵 브러쉬",
     uses: ["녹·도장 제거", "용접부 정리", "금속 가공품 버 제거", "그라인더·설비 장착용"],
-    photo: "wheel-knot-set-a",
+    photo: "wheel-crimped-pile",
   },
   {
     id: "sweeper",

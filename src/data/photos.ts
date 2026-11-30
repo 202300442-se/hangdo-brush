@@ -3,6 +3,8 @@
 // category·alt는 사진을 보고 추정한 것으로, 회사 확인 전까지 "추정"으로 취급한다.
 // TODO: COMPANY EXPERT REVIEW REQUIRED — 제품 형태·소재 분류 확인
 
+import { catalogProducts } from "./catalog";
+
 export type PhotoCategory = "roll" | "wheel" | "cup" | "core" | "process";
 
 export type Photo = {
@@ -37,8 +39,8 @@ export const photos: Photo[] = [
   { id: "wire-spools", alt: "와이어 원자재가 감긴 보빈들이 거치대에 걸려 설비로 공급되고 있다", category: "process", ratio: 1.5 },
 ];
 
-export const photoById = (id: string) => {
-  const p = photos.find((x) => x.id === id);
+export const photoById = (id: string): Pick<Photo, "id" | "alt" | "ratio"> => {
+  const p = photos.find((x) => x.id === id) ?? catalogProducts.flatMap((c) => c.images).find((x) => x.id === id);
   if (!p) throw new Error(`photo not found: ${id}`);
   return p;
 };
