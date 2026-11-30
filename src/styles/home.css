@@ -1211,3 +1211,20 @@
   bottom: -20%;
   width: clamp(240px, 28vw, 440px);
 }
+/* 황동 롤 원: 왼쪽 아래는 소개 글과 겹쳐서 오른쪽 아래로 (2026-12-01) */
+.xl__orb {
+  left: auto;
+  right: -6vw;
+  bottom: -22%;
+}
+@media (max-width: 640px) {
+  /* 휴대폰: 원을 글 아래 빈 공간에 두기 */
+  .xl {
+    padding-bottom: 46vw;
+  }
+  .xl__orb {
+    right: -8vw;
+    bottom: -12vw;
+    width: 52vw;
+  }
+}
