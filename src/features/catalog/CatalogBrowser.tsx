@@ -94,14 +94,20 @@ export function CatalogBrowser({ products: catalogProducts }: { products: Catalo
       ) : (
         <ul role="list" className="catalog__grid">
           {view.items.map((p, idx) => (
-            <li key={p.id}>
-              <Link href={`/products/${p.id}/`} className="pcard">
-                <span className="pcard__media">
-                  <CardPhotos images={p.images} offset={idx} sizes="(min-width: 1100px) 270px, (min-width: 700px) 30vw, 46vw" />
-                  {p.images.length > 1 && <span className="sr-only">사진 {p.images.length}장</span>}
-                </span>
+            <li key={p.id} className="pcard">
+              <CardPhotos
+                images={p.images}
+                href={`/products/${p.id}/`}
+                label={p.name}
+                offset={idx}
+                sizes="(min-width: 1100px) 270px, (min-width: 700px) 30vw, 46vw"
+              />
+              <Link href={`/products/${p.id}/`} className="pcard__text">
                 <span className="pcard__cat">{categoryName(p.category)}</span>
-                <span className="pcard__name">{p.name}</span>
+                <span className="pcard__name">
+                  {p.name}
+                  {p.images.length > 1 && <span className="sr-only"> (사진 {p.images.length}장)</span>}
+                </span>
               </Link>
             </li>
           ))}
