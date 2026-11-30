@@ -18,8 +18,7 @@ export default function MaterialsPage() {
     <>
       <PageHead eyebrow="Materials & Technology" title={<>소재는 공정을 보고<br />대표가 직접 제안합니다.</>}>
         <p className="lead">
-          같은 세척이라도 물·약품·온도·대상 표면에 따라 맞는 모 소재가 다릅니다. 아래는 다루는 소재의 예시이며, 실제 선택은
-          공정을 확인한 뒤 정합니다.
+          같은 세척 공정이라도 온도, 대상 표면에 따라 적용해야 하는 모 소재가 다릅니다.
         </p>
       </PageHead>
 

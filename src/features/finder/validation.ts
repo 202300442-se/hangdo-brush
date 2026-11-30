@@ -33,9 +33,10 @@ export function validateStep(step: number, a: FinderAnswers, today = new Date())
   }
   if (step === 2) {
     if (!a.sizeUnknown) {
-      const od = checkNumber(a.outerDiameter, "외경", 5000);
-      const len = checkNumber(a.length, "길이", 10000);
-      const id = checkNumber(a.innerDiameter, "축경·내경", 3000);
+      const k = a.sizeUnit === "cm" ? 0.1 : 1; // 최대값은 mm 기준
+      const od = checkNumber(a.outerDiameter, "외경", 5000 * k);
+      const len = checkNumber(a.length, "길이", 10000 * k);
+      const id = checkNumber(a.innerDiameter, "축경·내경", 3000 * k);
       if (od) e.outerDiameter = od;
       if (len) e.length = len;
       if (id) e.innerDiameter = id;

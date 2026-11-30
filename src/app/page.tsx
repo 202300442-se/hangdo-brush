@@ -99,8 +99,8 @@ export default function Home() {
               회사소개 자세히 보기 →
             </Link>
           </div>
-          <div className="panel__media scroll-zoom">
-            <Photo id="wheel-knot-hangdo-mark" sizes="(min-width: 880px) 50vw, 100vw" />
+          <div className="panel__media">
+            <Photo id="factory-floor-rolls" sizes="(min-width: 880px) 50vw, 100vw" />
           </div>
         </div>
       </section>

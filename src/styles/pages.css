@@ -438,15 +438,60 @@
   padding: var(--space-6) var(--space-5);
   border: var(--border-1);
 }
-.res-links {
-  margin: 0;
-  padding-left: 1.2em;
-  display: grid;
-  gap: var(--space-2);
+
+/* 설비 영상: 첫 영상은 크게, 나머지는 아래 두 칸 */
+.section--tight {
+  padding-top: 0;
 }
-.res-links a {
-  display: inline-block;
-  min-height: 32px;
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-5);
+}
+.video-item {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.video-item--main {
+  grid-column: 1 / -1;
+}
+.auto-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--black);
+  overflow: clip;
+}
+.auto-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-item figcaption {
+  display: grid;
+  gap: var(--space-1);
+}
+.video-item__title {
+  font-size: 1.125rem;
+  font-weight: var(--fw-bold);
+}
+.video-item--main .video-item__title {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+}
+.video-item__desc {
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.video-source {
+  margin-top: var(--space-5);
+}
+@media (max-width: 699px) {
+  .video-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .faq {
   border-top: 2px solid var(--black);

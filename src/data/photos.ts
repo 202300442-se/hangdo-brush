@@ -33,6 +33,7 @@ export const photos: Photo[] = [
   { id: "core-white-pair-angle", alt: "흰색 롤 코어 2개를 비스듬히 본 모습", category: "core", ratio: 1.5 },
   { id: "machine-knot-wheel", alt: "생산 설비에 물린 원판에 꼬임 와이어 다발이 차례로 심어지고 있다", category: "process", ratio: 1.5 },
   { id: "machine-knot-detail", alt: "설비가 와이어를 꼬아 원판 구멍에 심는 장면을 가까이서 본 모습", category: "process", ratio: 1.5 },
+  { id: "factory-floor-rolls", alt: "공장 바닥에 파란색 모를 심은 대형 롤 브러쉬와 출고를 기다리는 롤 브러쉬들이 줄지어 놓여 있다", category: "process", ratio: 16 / 9 },
   { id: "wire-spools", alt: "와이어 원자재가 감긴 보빈들이 거치대에 걸려 설비로 공급되고 있다", category: "process", ratio: 1.5 },
 ];
 

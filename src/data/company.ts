@@ -16,10 +16,11 @@ export const company = {
   kakaoChat: "https://pf.kakao.com/_qezQn/chat",
   naverMap:
     "https://map.naver.com/p/search/" + encodeURIComponent("부산 강서구 대저2동 2424-1"),
+  // 부산인터넷방송국이 촬영한 회사 설비 영상 (제목은 유튜브 원제, 설명은 영상 장면 기준 — TODO: 대표 확인)
   youtube: [
-    { id: "hlAkSl3nWv0", title: "항도제일특수브러쉬 영상 1" },
-    { id: "V9ke9P5-acE", title: "항도제일특수브러쉬 영상 2" },
-    { id: "AEDFOE5fz-c", title: "항도제일특수브러쉬 영상 3" },
+    { id: "hlAkSl3nWv0", title: "노트형 브러쉬", desc: "설비가 원판 구멍마다 꼬임 와이어를 차례로 심어 노트형 브러쉬를 만듭니다." },
+    { id: "AEDFOE5fz-c", title: "펀칭형 롤러 브러쉬", desc: "구멍을 낸 롤 코어에 모를 다발로 심어 롤러 브러쉬를 완성합니다." },
+    { id: "V9ke9P5-acE", title: "와이어 브러쉬", desc: "보빈에 감긴 와이어 원자재를 설비로 바로 공급해 와이어 브러쉬를 만듭니다." },
   ],
   dataUpdated: "2026-10-20",
 } as const;

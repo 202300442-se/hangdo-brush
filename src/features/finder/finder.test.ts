@@ -76,6 +76,13 @@ describe("입력 검증", () => {
     expect(validateStep(2, base({ outerDiameter: "100", innerDiameter: "120" }), TODAY).innerDiameter).toContain("작아야");
     expect(validateStep(2, base({ sizeUnknown: true, outerDiameter: "abc" }), TODAY)).toEqual({});
   });
+  it("T-U12 치수 단위 cm 선택 → 의뢰서에 cm로 표시, 최대값도 cm 기준 (피드백: 왜 mm인가)", () => {
+    const a = base({ goal: "wash", target: "버스 차체", sizeUnit: "cm", outerDiameter: "30", length: "120" });
+    const size = buildBrief(a).known.find(([k]) => k === "치수")?.[1];
+    expect(size).toBe("외경 30cm / 길이 120cm");
+    expect(validateStep(2, base({ sizeUnit: "cm", outerDiameter: "600" }), TODAY).outerDiameter).toContain("너무 큽니다");
+    expect(validateStep(2, base({ sizeUnit: "mm", outerDiameter: "600" }), TODAY)).toEqual({});
+  });
   it("T-U11 수량 소수·과거 납기 안내, 정상 입력은 통과", () => {
     const e = validateStep(3, base({ quantity: "2.5", dueDate: "2026-10-01" }), TODAY);
     expect(e.quantity).toContain("정수");

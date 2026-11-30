@@ -7,9 +7,19 @@
   gap: var(--space-2) var(--space-5);
   color: var(--color-text-muted);
 }
+.finder-facts li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+}
+/* 작은 정사각형 기호 (■). 글자가 아니라 도형이라 화면낭독기가 읽지 않는다 */
 .finder-facts li::before {
-  content: "— ";
-  color: var(--color-accent);
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  background: var(--color-accent);
+  transform: translateY(-0.12em);
 }
 .finder-section {
   padding-top: var(--space-7);
@@ -445,4 +455,48 @@ textarea.input {
 }
 .similar-list li {
   border-left-color: var(--color-accent);
+}
+
+/* 치수 단위 선택 (mm / cm) */
+.unit-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2) var(--space-3);
+}
+.unit-toggle__opt {
+  position: relative;
+  display: inline-flex;
+}
+.unit-toggle__opt input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.unit-toggle__opt span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.unit-toggle__opt input:checked + span {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: #fff;
+}
+.unit-toggle__opt input:focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.unit-toggle__opt input:disabled + span {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

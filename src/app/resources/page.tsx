@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoVideo } from "@/components/AutoVideo";
 import { PageHead } from "@/components/PageHead";
 import { company } from "@/data/company";
 import "@/styles/pages.css";
 
 export const metadata: Metadata = {
   title: "자료실",
-  description: "항도제일특수브러쉬 카탈로그, 설비·제품 영상, 자주 묻는 질문.",
+  description: "항도제일특수브러쉬 공장 설비 영상, 카탈로그, 자주 묻는 질문.",
 };
 
 // FAQ — 회사 운영 방식에서 확인된 내용만 답한다 (최소 수량·납기·가격 정책은 확인 전이라 넣지 않음)
@@ -34,28 +35,38 @@ export default function ResourcesPage() {
     <>
       <PageHead eyebrow="Resources" title="자료실" />
 
-      <section className="section" aria-labelledby="catalog-title">
-        <div className="container res-grid">
+      <section className="section" aria-labelledby="video-title">
+        <div className="container">
+          <div className="band-head">
+            <p className="eyebrow">Factory Video</p>
+            <h2 id="video-title" className="h2">
+              설비 영상
+            </h2>
+            <p className="muted">부산 공장에서 브러쉬를 만드는 모습입니다. 소리 없이 자동으로 재생됩니다.</p>
+          </div>
+          <div className="video-grid">
+            {company.youtube.map((v, i) => (
+              <figure key={v.id} className={i === 0 ? "video-item video-item--main" : "video-item"}>
+                <AutoVideo id={v.id} title={v.title} />
+                <figcaption>
+                  <strong className="video-item__title">{v.title}</strong>
+                  <span className="video-item__desc">{v.desc}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="small muted video-source">영상 제공: 부산인터넷방송국</p>
+        </div>
+      </section>
+
+      <section className="section section--tight" aria-labelledby="catalog-title">
+        <div className="container">
           <article className="res-card">
             <h2 id="catalog-title" className="h3">
               제품 카탈로그
             </h2>
             <p className="muted">카탈로그를 준비하고 있습니다. 필요한 자료가 있으면 고객센터로 문의해 주세요.</p>
             <span className="tag">준비 중</span>
-          </article>
-          <article className="res-card">
-            <h2 className="h3">설비·제품 영상</h2>
-            <p className="muted">유튜브 채널에서 제작 공정과 설비 영상을 볼 수 있습니다.</p>
-            <ul className="res-links">
-              {company.youtube.map((v) => (
-                <li key={v.id}>
-                  <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer">
-                    {v.title}
-                    <span className="sr-only"> (유튜브, 새 창)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
           </article>
         </div>
       </section>
