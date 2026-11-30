@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categoryName, type CatalogProduct } from "@/data/catalog";
-import { photoSrc, photoSrcSet } from "@/lib/asset";
+import { catalogSrc, catalogSrcSet } from "@/lib/asset";
 
 /** 대표 제품 가로 줄 — ‹ › 화살표로 한 화면씩 넘김, 휴대폰은 손가락으로 밀기 */
 export function ProductRail({ products }: { products: CatalogProduct[] }) {
@@ -42,8 +42,8 @@ export function ProductRail({ products }: { products: CatalogProduct[] }) {
                   {i + 1}
                 </span>
                 <img
-                  src={photoSrc(p.images[0].id, 800)}
-                  srcSet={photoSrcSet(p.images[0].id)}
+                  src={catalogSrc(p.images[0].id, 800)}
+                  srcSet={catalogSrcSet(p.images[0].id)}
                   sizes="(min-width: 900px) 280px, 70vw"
                   alt=""
                   width={800}

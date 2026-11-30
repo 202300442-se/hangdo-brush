@@ -199,10 +199,28 @@
   color: #a3aaa5;
 }
 .site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
   margin-top: var(--space-7);
   padding-block: var(--space-5);
   border-top: 1px solid rgb(255 255 255 / 0.12);
   color: #8a918c;
+}
+.site-footer__admin {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: #8a918c;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.site-footer__admin:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Page head ---------- */

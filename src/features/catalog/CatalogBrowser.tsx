@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { catalogCategories, catalogProducts, categoryName, type CatalogCategoryId } from "@/data/catalog";
-import { photoSrc, photoSrcSet } from "@/lib/asset";
+import { catalogCategories, categoryName, type CatalogCategoryId, type CatalogProduct } from "@/data/catalog";
+import { catalogSrc, catalogSrcSet } from "@/lib/asset";
 import { filterProducts, paginate, type CatalogFilter } from "./paginate";
 
 const isCategory = (v: string | null): v is CatalogCategoryId => !!v && catalogCategories.some((c) => c.id === v);
 
 /** 분류 탭 + 4×3 격자 + 페이지 번호. 주소(?cat=&page=)와 홈의 #분류 링크를 따른다. */
-export function CatalogBrowser() {
+export function CatalogBrowser({ products: catalogProducts }: { products: CatalogProduct[] }) {
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const [page, setPage] = useState(1);
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -98,8 +98,8 @@ export function CatalogBrowser() {
               <Link href={`/products/${p.id}/`} className="pcard">
                 <span className="pcard__media">
                   <img
-                    src={photoSrc(p.images[0].id, 800)}
-                    srcSet={photoSrcSet(p.images[0].id)}
+                    src={catalogSrc(p.images[0].id, 800)}
+                    srcSet={catalogSrcSet(p.images[0].id)}
                     sizes="(min-width: 1100px) 270px, (min-width: 700px) 30vw, 46vw"
                     alt=""
                     width={800}
@@ -110,7 +110,7 @@ export function CatalogBrowser() {
                   {p.images[1] && (
                     <img
                       className="pcard__alt"
-                      src={photoSrc(p.images[1].id, 800)}
+                      src={catalogSrc(p.images[1].id, 800)}
                       alt=""
                       width={800}
                       height={800}

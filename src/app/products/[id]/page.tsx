@@ -1,32 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { catalogProducts, categoryName, productById } from "@/data/catalog";
+import { categoryName } from "@/data/catalog";
 import { company } from "@/data/company";
 import { Carousel } from "@/features/catalog/Carousel";
-import { photoSrc } from "@/lib/asset";
+import { catalogSrc } from "@/lib/asset";
+import { getCatalog, getProduct } from "@/services/catalogService";
 import "@/styles/catalog.css";
 import "@/styles/pages.css";
 
-export const dynamicParams = false;
+export const revalidate = 60;
 
-export function generateStaticParams() {
-  return catalogProducts.map((p) => ({ id: p.id }));
+export async function generateStaticParams() {
+  const { products } = await getCatalog();
+  return products.map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const p = productById(id);
+  const { product: p } = await getProduct(id);
   if (!p) return {};
   return { title: `${p.name} · ${categoryName(p.category)}`, description: `${p.summary}. 항도제일특수브러쉬 맞춤 제작.` };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const p = productById(id);
+  const { product: p, products } = await getProduct(id);
   if (!p) notFound();
 
-  const related = catalogProducts.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
+  const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
 
   return (
     <>
@@ -94,7 +96,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <Link href={`/products/${r.id}/`} className="pcard">
                     <span className="pcard__media">
                       <img
-                        src={photoSrc(r.images[0].id, 800)}
+                        src={catalogSrc(r.images[0].id, 800)}
                         alt=""
                         width={800}
                         height={800}

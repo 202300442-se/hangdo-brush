@@ -32,6 +32,7 @@ jobs:
         run: npx next build
         env:
           NEXT_PUBLIC_BASE_PATH: /hangdo-brush
+          STATIC_EXPORT: "1"
           NEXT_TELEMETRY_DISABLED: "1"
       - name: Disable Jekyll
         run: touch out/.nojekyll

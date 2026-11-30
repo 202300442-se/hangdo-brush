@@ -28,8 +28,7 @@ export function Footer() {
         </address>
         <div className="site-footer__notes small">
           <p>
-            이 사이트는 2026학년도 2학기 중간 MVP 배포본입니다. 주문조회는 데모 데이터이며,
-            AI 개발 의뢰서는 AI 모델 없이 규칙 기반으로 내용을 정리합니다.
+            주문조회는 현재 데모 데이터이며, AI 개발 의뢰서는 AI 모델 없이 규칙 기반으로 내용을 정리합니다.
           </p>
           <p>
             개인정보를 수집·저장하지 않습니다. <Link href="/contact/#privacy">자세히</Link>
@@ -38,7 +37,12 @@ export function Footer() {
         </div>
       </div>
       <div className="container site-footer__bottom small">
-        © {new Date().getFullYear()} {company.nameEn}
+        <span>
+          © {new Date().getFullYear()} {company.nameEn}
+        </span>
+        <Link href="/admin/" className="site-footer__admin" rel="nofollow">
+          관리자용 접속하기
+        </Link>
       </div>
     </footer>
   );

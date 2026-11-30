@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CatalogImage } from "@/data/catalog";
-import { photoSrc, photoSrcSet } from "@/lib/asset";
+import { catalogSrc, catalogSrcSet } from "@/lib/asset";
 
 type Props = {
   images: CatalogImage[];
@@ -103,8 +103,8 @@ export function Carousel({ images, label, interval = 4000, sizes = "100vw", prio
             aria-label={`${images.length}장 중 ${i + 1}번째`}
           >
             <img
-              src={photoSrc(im.id)}
-              srcSet={photoSrcSet(im.id)}
+              src={catalogSrc(im.id)}
+              srcSet={catalogSrcSet(im.id)}
               sizes={sizes}
               alt={im.alt}
               width={1600}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/PageHead";
-import { catalogProducts } from "@/data/catalog";
 import { ApplicationSearch } from "@/features/applications/ApplicationSearch";
 import { CatalogBrowser } from "@/features/catalog/CatalogBrowser";
 import { ProductRail } from "@/features/catalog/ProductRail";
+import { getCatalog } from "@/services/catalogService";
 import "@/styles/catalog.css";
 import "@/styles/finder.css";
 import "@/styles/home.css";
@@ -16,7 +16,11 @@ export const metadata: Metadata = {
     "연마사·노트형·스파이럴·스트립·세차솔·펀칭·와이어·청소차·특수 롤 브러쉬 — 항도제일특수브러쉬의 브러쉬 종류별 적용 분야와 개발 사례.",
 };
 
-export default function ProductsPage() {
+// 관리자 화면에서 바꾼 내용이 1분 안에 반영되도록 다시 만든다
+export const revalidate = 60;
+
+export default async function ProductsPage() {
+  const { products } = await getCatalog();
   return (
     <>
       <PageHead eyebrow="Brush & Products" title={<>같은 &lsquo;세척&rsquo;도<br />공정마다 다른 브러쉬가 필요합니다.</>}>
@@ -34,14 +38,14 @@ export default function ProductsPage() {
               대표 제품
             </h2>
           </div>
-          <ProductRail products={catalogProducts.filter((p) => p.featured)} />
+          <ProductRail products={products.filter((p) => p.featured)} />
 
           <div className="catalog__head catalog__head--all" id="all-products">
             <p className="eyebrow">All Products</p>
             <h2 className="h2">전체 제품</h2>
             <p className="small muted">사진은 실제 제작품입니다. 제품명·분류는 회사 확인 후 갱신될 수 있습니다.</p>
           </div>
-          <CatalogBrowser />
+          <CatalogBrowser products={products} />
         </div>
       </section>
 
