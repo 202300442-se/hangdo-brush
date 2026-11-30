@@ -314,24 +314,10 @@ export function BrushFinder() {
                     <legend className="field__label">
                       대략적인 치수 <span className="field__opt">선택</span>
                     </legend>
-                    <p className="field__help" id="size-unit-help">
-                      공장 도면은 보통 mm(밀리미터)로 적습니다. cm가 편하시면 단위를 바꿔 주세요. 아는 값만 적으면 됩니다.
+                    <p className="field__help">
+                      도면처럼 외경·축경은 지름 기호 <strong>φ(파이)</strong>로, 단위는 mm로 적습니다. 예: 외경 φ150이면 150만
+                      입력하세요. 아는 값만 적으면 됩니다.
                     </p>
-                    <div className="unit-toggle" role="radiogroup" aria-label="치수 단위" aria-describedby="size-unit-help">
-                      {(["mm", "cm"] as const).map((u) => (
-                        <label key={u} className="unit-toggle__opt">
-                          <input
-                            type="radio"
-                            name="sizeUnit"
-                            value={u}
-                            checked={answers.sizeUnit === u}
-                            onChange={() => set("sizeUnit", u)}
-                            disabled={answers.sizeUnknown}
-                          />
-                          <span>{u === "mm" ? "mm (밀리미터)" : "cm (센티미터)"}</span>
-                        </label>
-                      ))}
-                    </div>
                     <label className="check">
                       <input
                         type="checkbox"
@@ -343,11 +329,11 @@ export function BrushFinder() {
                     <div className="field-grid">
                       <TextField
                         id="outerDiameter"
-                        label="외경"
+                        label="외경 φ (지름)"
                         value={answers.outerDiameter}
                         onChange={(v) => set("outerDiameter", v)}
                         inputMode="decimal"
-                        suffix={answers.sizeUnit}
+                        suffix="mm"
                         disabled={answers.sizeUnknown}
                         error={errors.outerDiameter}
                       />
@@ -357,17 +343,17 @@ export function BrushFinder() {
                         value={answers.length}
                         onChange={(v) => set("length", v)}
                         inputMode="decimal"
-                        suffix={answers.sizeUnit}
+                        suffix="mm"
                         disabled={answers.sizeUnknown}
                         error={errors.length}
                       />
                       <TextField
                         id="innerDiameter"
-                        label="축경·내경"
+                        label="축경·내경 φ"
                         value={answers.innerDiameter}
                         onChange={(v) => set("innerDiameter", v)}
                         inputMode="decimal"
-                        suffix={answers.sizeUnit}
+                        suffix="mm"
                         disabled={answers.sizeUnknown}
                         error={errors.innerDiameter}
                       />

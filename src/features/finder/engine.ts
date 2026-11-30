@@ -94,11 +94,10 @@ export function buildBrief(a: FinderAnswers, list?: Application[]): DevBrief {
   if (env.length) k.push(["사용 환경", env.map((e) => labelOf(environments, e) ?? e).join(", ")]);
   if (known(a.sensitivity)) k.push(["표면 민감도", labelOf(sensitivity, a.sensitivity) ?? a.sensitivity]);
   if (!a.sizeUnknown) {
-    const u = a.sizeUnit === "cm" ? "cm" : "mm";
     const size = [
-      a.outerDiameter && `외경 ${a.outerDiameter}${u}`,
-      a.length && `길이 ${a.length}${u}`,
-      a.innerDiameter && `축경·내경 ${a.innerDiameter}${u}`,
+      a.outerDiameter && `외경 φ${a.outerDiameter}`,
+      a.length && `길이 ${a.length}mm`,
+      a.innerDiameter && `축경·내경 φ${a.innerDiameter}`,
     ].filter(Boolean);
     if (size.length) k.push(["치수", size.join(" / ")]);
   }

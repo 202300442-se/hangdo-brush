@@ -11,8 +11,6 @@ export type FinderAnswers = {
   environments: string[];
   sensitivity: string;
   sizeUnknown: boolean;
-  /** 치수 단위 (기본 mm — 업계 도면 기준) */
-  sizeUnit: "mm" | "cm";
   outerDiameter: string;
   length: string;
   innerDiameter: string;
@@ -36,7 +34,6 @@ export const emptyAnswers: FinderAnswers = {
   environments: [],
   sensitivity: "",
   sizeUnknown: false,
-  sizeUnit: "mm",
   outerDiameter: "",
   length: "",
   innerDiameter: "",
