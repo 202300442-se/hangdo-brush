@@ -84,7 +84,7 @@ export default function MaterialsPage() {
             ))}
           </ol>
           <Link href="/finder/" className="btn btn--primary btn--lg">
-            1단계 — AI 제작상담 시작
+            1단계 · AI 제작상담 시작
           </Link>
         </div>
       </section>
