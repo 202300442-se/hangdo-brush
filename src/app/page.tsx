@@ -216,7 +216,7 @@ export default function Home() {
         <div className="container tech-band__copy reveal">
           <p className="eyebrow">소재·기술</p>
           <h2 id="tech-title" className="h1">
-            <SplitWords lines={["소재는 공정을 보고 고르고,", "자체 설비에서 직접 만듭니다."]} />
+            <SplitWords lines={["소재는 사용 목적에 따라 고르고,", "자체 설비에서 직접 만듭니다."]} />
           </h2>
           <MaterialChips items={materials} />
           <Link href="/materials/" className="btn btn--light btn--lg">

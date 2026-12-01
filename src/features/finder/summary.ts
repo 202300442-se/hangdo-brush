@@ -25,7 +25,7 @@ export function buildSummary(b: DevBrief, memo = "", now = new Date()): string {
     `■ 유사 적용 분야: ${b.similar.length ? b.similar.map((s) => s.title).join(", ") : "없음 (신규 공정)"}`,
     ...(memo.trim() ? ["", `■ 메모`, memo.trim()] : []),
     "",
-    "※ 소재와 구조는 공정을 확인한 뒤 대표가 직접 제안합니다. 이 의뢰서는 상담을 위한 사전 정리입니다.",
+    "※ 소재와 구조는 사용 목적에 따라 대표가 직접 제안합니다. 이 의뢰서는 상담을 위한 사전 정리입니다.",
     "※ 회신받을 회사명·담당자·연락처를 이 메시지에 함께 적어 주세요.",
   ].join("\n");
 }

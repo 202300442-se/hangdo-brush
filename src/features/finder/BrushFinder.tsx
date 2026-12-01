@@ -238,7 +238,7 @@ export function BrushFinder() {
                   <TextField
                     id="target"
                     label="브러쉬가 닿는 대상은 무엇인가요?"
-                    help="최대한 구체적으로 적어 주세요. 같은 철강이라도 표면 세척인지 물기 제거인지에 따라 브러쉬가 완전히 달라집니다."
+                    help="최대한 구체적으로 적어 주세요. 같은 철강이라도 표면처리인지 물기 제거인지에 따라 브러쉬가 완전히 달라집니다."
                     value={answers.target}
                     onChange={(v) => set("target", v)}
                     required
@@ -374,7 +374,7 @@ export function BrushFinder() {
                   <TextField
                     id="materialWish"
                     label="원하는 소재가 있다면 적어 주세요"
-                    help="없으면 비워 두세요. 소재와 구조는 공정을 확인한 뒤 대표가 직접 제안합니다."
+                    help="없으면 비워 두세요. 소재와 구조는 사용 목적에 따라 대표가 직접 제안합니다."
                     value={answers.materialWish}
                     onChange={(v) => set("materialWish", v)}
                     maxLength={50}
@@ -492,7 +492,7 @@ export function BrushFinder() {
           </div>
 
           <div className="notice">
-            <p className="notice__title">소재와 구조는 공정을 확인한 뒤 대표가 직접 제안합니다.</p>
+            <p className="notice__title">소재와 구조는 사용 목적에 따라 대표가 직접 제안합니다.</p>
             <p>이 의뢰서는 상담을 빠르게 시작하기 위한 사전 정리이며, 제품 사양을 확정하지 않습니다.</p>
           </div>
 

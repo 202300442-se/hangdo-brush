@@ -22,7 +22,7 @@ export default function FinderPage() {
           <ul role="list" className="finder-facts small">
             <li>현재 버전은 규칙 기반 정리 도우미입니다 (AI 모델 미사용)</li>
             <li>입력 내용은 저장·전송되지 않습니다</li>
-            <li>소재와 구조는 대표가 공정을 확인한 뒤 직접 제안합니다</li>
+            <li>소재와 구조는 사용 목적에 따라 대표가 직접 제안합니다</li>
           </ul>
         </div>
       </section>

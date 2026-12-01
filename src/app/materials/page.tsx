@@ -16,7 +16,7 @@ export default function MaterialsPage() {
   const groups = [...new Set(materials.map((m) => m.group))];
   return (
     <>
-      <PageHead eyebrow="Materials & Technology" title={<>소재는 공정을 보고<br />대표가 직접 제안합니다.</>}>
+      <PageHead eyebrow="Materials & Technology" title={<>소재는 사용 목적에 따라<br />대표가 직접 제안합니다.</>}>
         <p className="lead">
           같은 세척 공정이라도 온도, 대상 표면에 따라 적용해야 하는 모 소재가 다릅니다.
         </p>

@@ -206,7 +206,7 @@ export function ProductEditor({ db, product, nextSort, onClose }: Props) {
             maxLength={200}
             placeholder="예: 축에 검정 모를 촘촘히 심은 긴 펀칭 롤 브러쉬"
           />
-          <span className="small muted">사양·고객사 이름은 적지 마세요. 소재는 대표가 공정 확인 후 제안합니다.</span>
+          <span className="small muted">사양·고객사 이름은 적지 마세요. 소재는 사용 목적에 따라 대표가 제안합니다.</span>
         </label>
         <div className="admin-checks">
           <label className="check">

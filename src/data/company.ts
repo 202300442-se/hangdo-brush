@@ -8,14 +8,14 @@ export const company = {
   bizNo: "605-09-77705",
   founded: 1992,
   foundedDate: "1992-10-25",
-  address: "부산광역시 강서구 대저2동 2424-1",
+  address: "부산광역시 강서구 공항앞길163번길 37", // 도로명 (2026-12-01 회사 확인). 지번: 대저2동 2424-1
   phone: "051-315-4012",
   fax: "051-315-4013", // 출처: 기존 회사 홈페이지 찾아오시는 길 (2026-11-30 확인). TODO: 대표 최종 확인
   email: "hokim18@nate.com",
   kakaoChannel: "https://pf.kakao.com/_qezQn",
   kakaoChat: "https://pf.kakao.com/_qezQn/chat",
   naverMap:
-    "https://map.naver.com/p/search/" + encodeURIComponent("부산 강서구 대저2동 2424-1"),
+    "https://map.naver.com/p/search/" + encodeURIComponent("부산 강서구 공항앞길163번길 37"),
   // 부산인터넷방송국이 촬영한 회사 설비 영상 (제목은 유튜브 원제, 설명은 영상 장면 기준 — TODO: 대표 확인)
   youtube: [
     { id: "hlAkSl3nWv0", title: "노트형 브러쉬", desc: "설비가 원판 구멍마다 꼬임 와이어를 차례로 심어 노트형 브러쉬를 만듭니다." },

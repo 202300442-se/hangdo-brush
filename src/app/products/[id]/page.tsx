@@ -55,7 +55,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </div>
                 <div>
                   <dt>소재·사양</dt>
-                  <dd>공정을 확인한 뒤 대표가 직접 제안합니다</dd>
+                  <dd>사용 목적에 따라 대표가 직접 제안합니다</dd>
                 </div>
               </dl>
 
