@@ -45,8 +45,11 @@ export const emptyState: ConsultState = {
   done: false,
 };
 
-/** AI가 고객 말에서 뽑아 온 것. 가격·재질 추천·질문은 AI가 만들지 않는다. */
-export type Extraction = { use?: string; size?: string; quantity?: string; due?: string; problem?: string; reply?: string };
+/** 기술 상담 AI의 답: 고객에게 보낼 글 + 대화에서 정리한 항목 */
+export const ANSWER_KEYS = ["reply", "use", "size", "quantity", "due", "problem", "material", "advice"] as const;
+export type ExpertAnswer = Record<(typeof ANSWER_KEYS)[number], string>;
+
+export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 /** 회사가 정한 참고 가격대 한 줄 (price-guide.local.json) */
 export type PriceGuide = {

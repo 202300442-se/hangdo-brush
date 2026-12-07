@@ -1,9 +1,9 @@
 // HASA(Open AI Service Hub) 모델 호출 — 서버 전용. 개발키는 내부 시험에만 쓴다.
 import { materials } from "@/data/materials";
-import type { Extraction, PhotoFacts } from "@/features/consult/types";
+import { ANSWER_KEYS, type ChatMessage, type ExpertAnswer, type PhotoFacts } from "@/features/consult/types";
 
 const URL = "https://api.gbcloud.ai/v1/chat/completions";
-const TEXT_MODEL = "exaone-4.0-32b";
+const TEXT_MODEL = "deepseek-v4-flash"; // 2026-12-07 모델 5개에 기술 질문을 던져 비교해 고름
 const PHOTO_MODEL = "gemma-4-31b";
 
 function readJson(content: string): Record<string, unknown> | null {
@@ -15,13 +15,26 @@ function readJson(content: string): Record<string, unknown> | null {
   }
 }
 
-/** 모델 답변에서 문자열 항목만 받는다. 형식이 틀리면 null */
-export function parseExtraction(content: string): Extraction | null {
+/** 형식이 틀리거나 답변이 비면 null */
+export function parseAnswer(content: string): ExpertAnswer | null {
   const j = readJson(content);
-  if (!j) return null;
-  const str = (k: string) => (typeof j[k] === "string" || typeof j[k] === "number" ? String(j[k]) : "");
-  return { use: str("use"), size: str("size"), quantity: str("quantity"), due: str("due"), problem: str("problem"), reply: str("reply") };
+  if (!j || typeof j.reply !== "string" || !j.reply.trim()) return null;
+  return Object.fromEntries(ANSWER_KEYS.map((k) => [k, typeof j[k] === "string" || typeof j[k] === "number" ? String(j[k]) : ""])) as ExpertAnswer;
 }
+
+const ANSWER_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "consult",
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ANSWER_KEYS,
+      properties: Object.fromEntries(ANSWER_KEYS.map((k) => [k, { type: "string", maxLength: k === "reply" ? 1200 : 80 }])),
+    },
+  },
+};
 
 /** 사진 답변 형식을 서버에서 강제한다 (프롬프트만으로는 모델이 항목 이름을 바꾸는 일이 잦았다) */
 const short = { type: "string", maxLength: 40 };
@@ -63,7 +76,7 @@ async function chat(model: string, messages: unknown[], timeout: number, format?
     const r = await fetch(URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, temperature: 0, max_tokens: 400, messages, response_format: format }),
+      body: JSON.stringify({ model, temperature: 0.2, max_tokens: 2500, messages, response_format: format }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(timeout),
@@ -80,8 +93,8 @@ async function chat(model: string, messages: unknown[], timeout: number, format?
   }
 }
 
-export const extractWithHasa = async (system: string, text: string) =>
-  parseExtraction(await chat(TEXT_MODEL, [{ role: "system", content: system }, { role: "user", content: text }], 15000));
+export const consultWithHasa = async (system: string, messages: ChatMessage[]) =>
+  parseAnswer(await chat(TEXT_MODEL, [{ role: "system", content: system }, ...messages], 45000, ANSWER_FORMAT));
 
 export const readPhotoWithHasa = async (prompt: string, dataUrl: string) =>
   parsePhoto(

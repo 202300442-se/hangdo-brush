@@ -1,11 +1,11 @@
-// 대화형 상담 규칙 (순수 함수). 고객 말과 사진 이해만 AI가 돕고, 재질 후보·질문 순서·가격 안내·종료는 규칙으로 정한다.
+// 대화형 상담 (순수 함수). 답변은 기술 상담 AI가 직접 쓰고(expertTurn), AI에 연결하지 못하면 규칙으로 이어 간다(nextTurn).
 // - 재질을 물으면 사진 없이도 1차 후보부터 답한다(materialAdvice.ts). 최종 결정은 대표.
 // - 가격은 회사가 적어 둔 참고 가격표에 있을 때만 말한다. 없으면 지어내지 않고 대표에게 물어볼 글을 만든다.
 // - 고객이 가격을 거듭 물으면 더 캐묻지 않고 아는 만큼으로 정리한다.
 import { company } from "@/data/company";
 import { materials } from "@/data/materials";
 import { adviseMaterial, CONCERNS, refineByConcern } from "./materialAdvice";
-import { ASKS, FIELDS, type Ask, type ConsultState, type ConsultTurn, type Extraction, type Field, type PhotoFacts, type PriceGuide } from "./types";
+import { ASKS, FIELDS, type Ask, type ChatMessage, type ConsultState, type ConsultTurn, type ExpertAnswer, type Field, type PhotoFacts, type PriceGuide } from "./types";
 
 const PRICE = /가격|얼마(?!나\s*(걸|오래|빨리|자주))|견적|단가|비용|금액|최저가/;
 const MATERIAL = /재질|소재|추천|(무슨|어떤)\s*(모|솔|털|브러쉬|브러시)|(뭐|뭘|무엇|어떤\s*게|어느\s*게)[^.?]*(좋|낫|나은|써야|만들)/;
@@ -41,16 +41,59 @@ export function grounded(value: string | undefined, text: string): string {
   return words.some((w) => text.includes(w) || (w.length >= 2 && text.includes(w.slice(0, 2)))) ? v : "";
 }
 
-/** AI 답변은 공감·감사 문장만 내보낸다. 회사를 대신한 약속(제작 가능·확인하겠다), 가격·기간, 소재 추천, 질문은 뺀다 */
-export function safeReply(reply: string | undefined): string {
-  const names = materials.map((m) => m.name).join("|").replace(/[()]/g, "\\$&");
-  const banned = new RegExp(
-    `\\d|[?？]|만\\s*원|무료|할인|저렴|비싸|보장|최고|유일|추천|권장|적합|좋습니다|가능|드리|드릴|하겠|할 수|소재|재질|나일론|${names}`,
-    "i",
-  );
-  const kept = (reply ?? "").match(/[^.!?？\n]+[.!?？]?/g)?.map((s) => s.trim()).filter((s) => /(군요|네요|감사합니다)[.!]?$/.test(s) && !banned.test(s)) ?? [];
-  return kept.slice(0, 2).join(" ").slice(0, 160);
+const AMOUNT = /\d[\d,.]*\s*(?:원|만\s*원|천\s*원|백\s*원)|몇\s*(?:백|천|만|십만)\s*원|[일이삼사오육칠팔구십백천]+만\s*원/;
+const PROMISE = /(?:납기|제작|배송|납품)[^.\n]*\d+\s*(?:일|주|개월)|\d+\s*(?:일|주|개월)[^.\n]*(?:납품|제작|배송|완성)|인증을?\s*(?:받|보유)/;
+
+/** AI 답변은 그대로 내보내되, 회사가 책임질 수 없는 문장(가격 액수·납기·인증)만 뺀다 */
+export function cleanReply(reply: string): string {
+  return reply
+    .replace(/\*\*|__|^#+\s*/gm, "")
+    .replace(/^[-*]\s+/gm, "• ")
+    .replace(/[^\S\n]+•\s*/g, "\n• ")
+    .split("\n")
+    .map((line) => {
+      const parts = line.match(/.*?(?:[.!?](?=\s|$)|$)/g)?.filter(Boolean) ?? [];
+      return parts.filter((x) => !AMOUNT.test(x) && !PROMISE.test(x)).join("").trim();
+    })
+    .filter((line) => line && line !== "•")
+    .join("\n")
+    .slice(0, 1500);
 }
+
+/** 기술 상담 AI가 답한 차례. 답이 남지 않으면 null → 규칙으로 이어 간다 */
+export function expertTurn(prev: ConsultState, text: string, history: ChatMessage[], ai: ExpertAnswer, guides: PriceGuide[] = []): ConsultTurn | null {
+  const reply = cleanReply(ai.reply);
+  if (!reply) return null;
+  const s: ConsultState = { ...prev, asked: { ...prev.asked }, pending: "" };
+  const said = [...history.filter((m) => m.role === "user").map((m) => m.content), text].join("\n");
+  const rule = readByRule(text);
+  const found = {
+    use: grounded(ai.use, said),
+    size: rule.size || grounded(ai.size, said),
+    quantity: rule.quantity || grounded(ai.quantity, said),
+    due: grounded(ai.due, said),
+    problem: grounded(ai.problem, said),
+    material: grounded(ai.material, said),
+  };
+  for (const k of ["use", "size", "quantity", "due", "problem", "material"] as const) if (found[k]) s[k] = found[k];
+  const fixed = prev.photo ? correctedShape(text) : "";
+  if (fixed && prev.photo) s.photo = { ...prev.photo, shape: fixed };
+  if (ai.advice.trim()) s.advice = ai.advice.trim().slice(0, 60);
+  s.wantsPrice ||= asksPrice(text);
+
+  const messages = [reply];
+  const g = asksPrice(text) || (s.wantsPrice && !findPrice(prev, guides)) ? findPrice(s, guides) : undefined;
+  if (g) messages.push(priceLine(g));
+  s.done = s.wantsPrice || knownOf(s).length >= 3;
+  return { state: s, messages, choices: [] };
+}
+
+const priceLine = (g: PriceGuide) =>
+  `회사 참고 가격대는 개당 ${won(g.low)}~${won(g.high)}원입니다. (기준: ${g.basis}) 조건에 따라 달라지며, 확정 견적은 대표가 확인한 뒤 드립니다.`;
+
+/** 사진에서 읽은 내용을 AI에게 전하는 글 */
+export const photoNote = (f: PhotoFacts) =>
+  `[사진을 올렸습니다] ${[f.shape, f.bristle && `모: ${f.bristle}`, f.mount && `고정 부분: ${f.mount}`, f.wear && `상태: ${f.wear}`].filter(Boolean).join(", ")}`;
 
 const SHAPE_WORDS: [RegExp, string][] = [
   [/롤|원통/, "롤(원통) 모양"],
@@ -104,26 +147,25 @@ function advance(s: ConsultState, messages: string[], guides: PriceGuide[], agai
       `정리하면 ${[s.use && `‘${s.use}’ 용도`, s.photo?.shape, s.size].filter(Boolean).join(", ")}이고, 1차 소재 후보는 ${s.advice}입니다. 대표가 ${s.photo ? "사진과 " : ""}사용 목적을 보고 최종 소재와 모 굵기를 정합니다.`,
     );
   if (g)
-    messages.push(
-      `회사 참고 가격대는 개당 ${won(g.low)}~${won(g.high)}원입니다. (기준: ${g.basis}) 조건에 따라 달라지며, 확정 견적은 대표가 확인한 뒤 드립니다.`,
-    );
+    messages.push(priceLine(g));
   else if (s.wantsPrice)
     messages.push(`${missingOf(s).length ? "모르는 것이 있어도 괜찮습니다. " : ""}지금 아는 내용으로 대표에게 대략적인 가격대를 묻는 글을 만들었습니다. 정리된 글을 ${s.photo ? "사진과 함께 " : ""}카카오톡이나 메일로 보내 주세요.`);
   else messages.push("상담에 필요한 내용을 정리했습니다. 정리된 글을 카카오톡이나 메일로 보내 주세요.");
   return { state: s, messages, choices: [] };
 }
 
-export function nextTurn(prev: ConsultState, text: string, ai: Extraction = {}, guides: PriceGuide[] = []): ConsultTurn {
+/** AI에 연결하지 못했을 때: 정해진 안내와 질문으로 이어 간다 */
+export function nextTurn(prev: ConsultState, text: string, guides: PriceGuide[] = []): ConsultTurn {
   const s: ConsultState = { ...prev, asked: { ...prev.asked } };
   const price = asksPrice(text);
   const material = asksMaterial(text);
   const rule = readByRule(text);
   const found = {
-    use: grounded(ai.use, text),
-    size: rule.size || (PHOTO.test(text) ? "" : grounded(ai.size, text)),
-    quantity: rule.quantity || grounded(ai.quantity, text),
-    due: grounded(ai.due, text),
-    problem: grounded(ai.problem, text),
+    use: "",
+    size: rule.size,
+    quantity: rule.quantity,
+    due: "",
+    problem: "",
     material: rule.material,
   };
   const isQuestion = /[?？]\s*$/.test(text) || price || material;
@@ -173,9 +215,7 @@ export function nextTurn(prev: ConsultState, text: string, ai: Extraction = {}, 
   if (fixed) messages.push(`알려 주셔서 감사합니다. ${fixed}으로 고쳐 적었습니다.`);
   if (offersPhoto) messages.push("메시지 칸 아래 ‘사진 올리기’를 눌러 보여 주세요. 지금 올리기 어려우면 대략적인 크기만 적어 주셔도 됩니다.");
   if (!messages.length && !price) {
-    const reply = safeReply(ai.reply);
-    if (reply) messages.push(reply);
-    else if (isQuestion) messages.push("그 부분은 대표가 확인하고 답해야 정확합니다. 문의글을 보낼 때 함께 적어 주세요.");
+    if (isQuestion) messages.push("그 부분은 대표가 확인하고 답해야 정확합니다. 문의글을 보낼 때 함께 적어 주세요.");
   }
 
   // 사진을 올리기를 기다리는 동안에는 같은 질문을 덧붙이지 않는다
