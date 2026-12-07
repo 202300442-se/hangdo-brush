@@ -31,6 +31,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   line-height: 1.65;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .consult__line--company {
@@ -93,6 +94,24 @@
 }
 .consult__log:focus-visible,
 .consult__examples button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.consult__photo {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+.consult__upload {
+  cursor: pointer;
+}
+.consult__upload[data-busy="true"] {
+  opacity: 0.5;
+  cursor: progress;
+}
+.consult__upload:focus-within {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

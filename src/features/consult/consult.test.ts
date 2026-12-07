@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseExtraction } from "@/services/hasaProvider";
-import { asksPrice, buildAnswerForm, buildRequest, grounded, maskContacts, nextTurn, safeReply } from "./engine";
+import { parseExtraction, parsePhoto } from "@/services/hasaProvider";
+import { asksPrice, buildAnswerForm, buildRequest, grounded, maskContacts, nextTurn, photoTurn, safeReply } from "./engine";
 import { emptyState, type PriceGuide } from "./types";
 
 const guide: PriceGuide = { name: "시험", keywords: ["돈모"], minQty: 50, maxQty: 200, low: 1000, high: 2000, basis: "시험용 조건" };
@@ -61,6 +61,48 @@ describe("대화형 상담 규칙", () => {
     const b = nextTurn(s, "길이 2미터쯤 되고 굵기는 잘 몰라요");
     expect(b.state).toMatchObject({ size: "길이 2미터", pending: "quantity", done: false });
     expect(nextTurn(b.state, "잘 모르겠어요").state.done).toBe(true);
+  });
+  it("T-L10 재질을 물으면 사진·크기를 묻기 전에 1차 후보부터 답한다", () => {
+    const r = nextTurn(emptyState, "무 씻는 기계에 들어가는 브러쉬 만들려면 무슨 재질이 낫죠?", { use: "무 세척" });
+    expect(r.messages[0]).toContain("PP와 나일론");
+    expect(r.messages[0]).toContain("최종 소재와 모 굵기는 대표가");
+    expect(r.state).toMatchObject({ advice: "PP, 나일론", pending: "problem" });
+    expect(r.choices).toHaveLength(3);
+    const b = nextTurn(r.state, r.choices[0]);
+    expect(b.messages[0]).toContain("부드럽게");
+    expect(b.state.pending).toBe("size");
+  });
+  it("T-L11 쓰는 곳을 모르면 먼저 묻고, 알게 되면 바로 후보를 답한다", () => {
+    const a = nextTurn(emptyState, "무슨 재질이 좋아요?");
+    expect(a.state).toMatchObject({ advice: "", pending: "use" });
+    expect(nextTurn(a.state, "철판 녹 제거요", { use: "철판 녹 제거" }).messages[0]).toContain("스틸 와이어와 스테인리스 와이어");
+  });
+  it("T-L12 사진은 보이는 것만 쓰고, 치수·소재는 사진으로 단정하지 않는다", () => {
+    expect(parsePhoto('```json\n{"isBrush":true,"shape":"roll","bristle":"나일론 검정","mount":"지름 30mm 축","wear":""}\n```')).toEqual({ shape: "롤(원통) 모양", bristle: "", mount: "", wear: "" });
+    expect(parsePhoto('{"isBrush":false}')).toBe("not-brush");
+    expect(parsePhoto("모르겠습니다")).toBeNull();
+    expect(parsePhoto('{"brush":{"color":"black"}}')).toBeNull();
+  });
+  it("T-L13 사진을 받으면 치수·수량만 더 묻고 종합 정리로 끝난다", () => {
+    const facts = { shape: "롤(원통) 모양", bristle: "검정, 촘촘함", mount: "양 끝 금속 축", wear: "" };
+    let s = { ...emptyState, use: "무 세척", problem: "상처가 나지 않아야 해요", advice: "PP, 나일론", wantsMaterial: true, asked: { use: 1, problem: 1, size: 1 }, pending: "size" as const };
+    const wait = nextTurn(s, "사진 있어요");
+    expect(wait.messages).toEqual([expect.stringContaining("사진 올리기")]);
+    const a = photoTurn(wait.state, facts);
+    expect(a.messages.join()).toMatch(/양 끝 금속 축[\s\S]*길이와 지름/);
+    const b = nextTurn(a.state, "길이 60cm 지름 10cm");
+    expect(b.state.pending).toBe("quantity");
+    const c = nextTurn(b.state, "20개요");
+    expect(c.state.done).toBe(true);
+    expect(c.messages[0]).toContain("1차 소재 후보는 PP, 나일론");
+    expect(buildRequest(c.state)).toMatch(/롤\(원통\) 모양[\s\S]*사진은 이 글과 함께 첨부/);
+    expect(photoTurn(s, null).state).toMatchObject({ photo: null, pending: "size" });
+  });
+  it("T-L14 사진 모양을 고객 말로 바로잡고, 크기로 잘못 적지 않는다", () => {
+    const photo = { shape: "롤(원통) 모양", bristle: "", mount: "", wear: "" };
+    const s = { ...emptyState, use: "무 세척", photo, asked: { use: 1, size: 1 }, pending: "size" as const };
+    expect(nextTurn(s, "롤이 아니고 휠이에요").state).toMatchObject({ photo: { shape: "휠(원판) 모양" }, size: "", pending: "size" });
+    expect(nextTurn(s, "지름 10cm예요").state).toMatchObject({ photo, size: "지름 10cm" });
   });
   it("T-L08 AI 답 형식이 깨지면 null", () => {
     expect(parseExtraction('설명 {"use":"무 세척","quantity":100}')).toMatchObject({ use: "무 세척", quantity: "100" });

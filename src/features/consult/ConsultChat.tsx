@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { checkFile, processPhoto } from "@/features/admin/imageProcess";
 import { sendConsult } from "@/services/consultService";
 import { knownOf } from "./engine";
 import { emptyState, type ConsultResponse } from "./types";
 
-type Line = { id: number; who: "customer" | "company"; text: string };
+type Line = { id: number; who: "customer" | "company"; text: string; photo?: string };
 
 const HELLO: Line = { id: 0, who: "company", text: "안녕하세요. 어떤 브러쉬가 필요하신가요? 생각나는 대로 적어 주세요." };
-const EXAMPLES = ["돈모 브러쉬 100개 만들려는데 대략 얼마예요?", "무 씻는 기계에 들어가는 브러쉬를 바꾸고 싶어요", "브러쉬가 빨리 닳는데 상담받고 싶어요"];
+const toDataUrl = (b: Blob) =>
+  new Promise<string>((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = () => rej(new Error("사진을 읽지 못했습니다."));
+    r.readAsDataURL(b);
+  });
+const EXAMPLES = ["돈모 브러쉬 100개 만들려는데 대략 얼마예요?", "무 씻는 기계 브러쉬는 무슨 재질이 낫죠?", "브러쉬가 빨리 닳는데 상담받고 싶어요"];
 
 export function ConsultChat() {
   const [lines, setLines] = useState<Line[]>([HELLO]);
   const [last, setLast] = useState<ConsultResponse | null>(null);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "text" | "photo">("");
   const [error, setError] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -26,6 +34,32 @@ export function ConsultChat() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, busy]);
 
+  function add(r: ConsultResponse, mine: { text: string; photo?: string }) {
+    const added: Line[] = [
+      { id: nextId.current++, who: "customer", ...mine },
+      ...r.messages.map((m): Line => ({ id: nextId.current++, who: "company", text: m })),
+    ];
+    setLines((l) => [...l, ...added]);
+    setLast(r);
+  }
+
+  async function sendPhoto(file: File | undefined) {
+    if (!file || busy) return;
+    const bad = checkFile(file);
+    if (bad) return setError(bad);
+    setError("");
+    setBusy("photo");
+    try {
+      // 브라우저에서 줄이고 다시 그려 위치정보를 지운 뒤 보낸다
+      const photo = await toDataUrl((await processPhoto(file)).w800);
+      add(await sendConsult({ photo }, state), { text: "사진을 올렸습니다.", photo });
+    } catch (e) {
+      setError(e instanceof Error && e.message.startsWith(file.name) ? e.message : "사진을 보내지 못했습니다. 잠시 뒤 다시 올려 주세요.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function send(raw: string) {
     const t = raw.trim();
     if (busy) return;
@@ -35,21 +69,15 @@ export function ConsultChat() {
       return;
     }
     setError("");
-    setBusy(true);
+    setBusy("text");
     try {
-      const r = await sendConsult(t, state);
-      setLines((l) => [
-        ...l,
-        { id: nextId.current++, who: "customer", text: t },
-        ...r.messages.map((m): Line => ({ id: nextId.current++, who: "company", text: m })),
-      ]);
-      setLast(r);
+      add(await sendConsult({ text: t }, state), { text: t });
       setText("");
     } catch {
       setText(t);
       setError("답변을 받지 못했습니다. 적은 내용은 그대로 있으니 다시 보내 주세요.");
     } finally {
-      setBusy(false);
+      setBusy("");
       inputRef.current?.focus();
     }
   }
@@ -72,17 +100,21 @@ export function ConsultChat() {
           {lines.map((l) => (
             <p key={l.id} className={`consult__line consult__line--${l.who}`}>
               <span className="sr-only">{l.who === "customer" ? "나: " : "상담: "}</span>
+              {l.photo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="consult__photo" src={l.photo} alt="내가 올린 사진" width={240} height={180} />
+              )}
               {l.text}
             </p>
           ))}
-          {busy && <p className="consult__line consult__line--company muted">확인하고 있습니다…</p>}
+          {busy && <p className="consult__line consult__line--company muted">{busy === "photo" ? "사진을 살펴보고 있습니다…" : "확인하고 있습니다…"}</p>}
         </div>
 
-        {lines.length === 1 && (
-          <ul role="list" className="consult__examples" aria-label="질문 예시">
-            {EXAMPLES.map((e) => (
+        {(lines.length === 1 || (last && last.choices.length > 0)) && (
+          <ul role="list" className="consult__examples" aria-label={lines.length === 1 ? "질문 예시" : "답변 보기"}>
+            {(lines.length === 1 ? EXAMPLES : (last?.choices ?? [])).map((e) => (
               <li key={e}>
-                <button type="button" onClick={() => void send(e)} disabled={busy}>
+                <button type="button" onClick={() => void send(e)} disabled={Boolean(busy)}>
                   {e}
                 </button>
               </li>
@@ -127,14 +159,28 @@ export function ConsultChat() {
             </p>
           )}
           <p id="consult-note" className="small muted">
-            적은 내용은 답변을 만들기 위해 외부 AI(HASA)로 보내며, 이 사이트에는 저장하지 않습니다. 이름·연락처는 적지 마세요.
+            적은 내용은 답변을 만들기 위해 외부 AI(HASA)로 보내며, 이 사이트에는 저장하지 않습니다. 이름·연락처는 적지 말고, 회사명이나 서류가 보이는 사진은 올리지 마세요.
           </p>
           <div className="btn-row">
-            <button type="submit" className="btn btn--primary" disabled={busy}>
-              {busy ? "보내는 중…" : "메시지 보내기"}
+            <button type="submit" className="btn btn--primary" disabled={Boolean(busy)}>
+              {busy === "text" ? "보내는 중…" : "메시지 보내기"}
             </button>
+            <label className="btn btn--secondary consult__upload" data-busy={Boolean(busy)}>
+              <input
+                type="file"
+                name="photo"
+                accept="image/*"
+                className="sr-only"
+                disabled={Boolean(busy)}
+                onChange={(e) => {
+                  void sendPhoto(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              {busy === "photo" ? "사진 보는 중…" : "사진 올리기"}
+            </label>
             {lines.length > 1 && (
-              <button type="button" className="btn btn--ghost" onClick={restart} disabled={busy}>
+              <button type="button" className="btn btn--ghost" onClick={restart} disabled={Boolean(busy)}>
                 처음부터 다시
               </button>
             )}
