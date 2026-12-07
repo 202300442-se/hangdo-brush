@@ -1,0 +1,98 @@
+/* 시험용 대화형 상담 (개발 서버 전용) */
+.consult {
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 960px) {
+  .consult {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.consult__main,
+.consult__side {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.consult__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: min(56vh, 520px);
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-subtle);
+  border: var(--border-1);
+}
+.consult__line {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.consult__line--company {
+  align-self: flex-start;
+  background: var(--color-bg);
+  border: var(--border-1);
+}
+.consult__line--customer {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: #fff;
+}
+.consult__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.consult__examples button {
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.consult__examples button:hover {
+  border-color: var(--black);
+}
+.consult__form,
+.consult__copy {
+  display: grid;
+  gap: var(--space-2);
+}
+.consult__copy {
+  padding-top: var(--space-4);
+  border-top: var(--border-1);
+  justify-items: start;
+}
+.consult__copy h3 {
+  font-size: 1rem;
+  font-weight: var(--fw-bold);
+}
+.consult__copy pre {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-bg-subtle);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.consult__log:focus-visible,
+.consult__examples button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

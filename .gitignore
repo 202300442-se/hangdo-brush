@@ -14,3 +14,6 @@ photos-raw/
 *.msi
 
 .vercel
+
+# 참고 가격표 (회사 내부 정보 — 공개 저장소에 올리지 않는다)
+price-guide.local.json

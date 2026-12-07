@@ -1,7 +1,34 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "pages-preview", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve-preview.mjs"], "port": 4173 },
-    { "name": "video-maker", "runtimeExecutable": "node", "runtimeArgs": ["scripts/video/server.mjs"], "port": 4180 }
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/serve-preview.mjs"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "video-maker",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/video/server.mjs"
+      ],
+      "port": 4180
+    },
+    {
+      "name": "consult-lab",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/next/dist/bin/next",
+        "dev",
+        "-H",
+        "127.0.0.1",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
+    }
   ]
 }
