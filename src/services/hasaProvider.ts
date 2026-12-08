@@ -1,10 +1,12 @@
-// HASA(Open AI Service Hub) 모델 호출 — 서버 전용. 개발키는 내부 시험에만 쓴다.
+// HASA(Open AI Service Hub) 모델 호출 — 서버 전용. 개발키는 대고객 서비스에 쓸 수 없어 심사용 코드를 받은 사람만 쓴다.
 import { materials } from "@/data/materials";
-import { ANSWER_KEYS, type ChatMessage, type ExpertAnswer, type PhotoFacts } from "@/features/consult/types";
+import { maskContacts } from "@/features/consult/engine";
+import { ANSWER_KEYS, type ChatMessage, type DrawingFacts, type ExpertAnswer, type PhotoFacts } from "@/features/consult/types";
 
 const URL = "https://api.gbcloud.ai/v1/chat/completions";
 const TEXT_MODEL = "deepseek-v4-flash"; // 2026-12-07 모델 5개에 기술 질문을 던져 비교해 고름
 const PHOTO_MODEL = "gemma-4-31b";
+const DRAWING_MODEL = "qwen3-vl-32b"; // 2026-12-08 예시 도면 6장(치수 32개)으로 모델 3개를 비교해, 치수를 빠뜨리지 않은 것으로 고름
 
 function readJson(content: string): Record<string, unknown> | null {
   try {
@@ -31,7 +33,7 @@ const ANSWER_FORMAT = {
       type: "object",
       additionalProperties: false,
       required: ANSWER_KEYS,
-      properties: Object.fromEntries(ANSWER_KEYS.map((k) => [k, { type: "string", maxLength: k === "reply" ? 1200 : 80 }])),
+      properties: Object.fromEntries(ANSWER_KEYS.map((k) => [k, { type: "string", maxLength: k === "reply" ? 1200 : k === "advice" ? 300 : 80 }])),
     },
   },
 };
@@ -68,15 +70,60 @@ export function parsePhoto(content: string): PhotoFacts | "not-brush" | null {
   return { shape: SHAPE[String(j.shape)] ?? SHAPE.other, bristle: str("bristle"), mount: str("mount"), wear: str("wear") };
 }
 
+const text60 = { type: "string", maxLength: 60 };
+const DRAWING_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "drawing",
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["kind", "name", "dims", "material", "quantity", "notes"],
+      properties: {
+        kind: { type: "string", enum: ["drawing", "photo", "other"] },
+        name: text60,
+        dims: {
+          type: "array",
+          maxItems: 16,
+          items: { type: "object", additionalProperties: false, required: ["part", "value"], properties: { part: text60, value: text60 } },
+        },
+        material: text60,
+        quantity: text60,
+        notes: { type: "array", maxItems: 6, items: text60 },
+      },
+    },
+  },
+};
+
+/** 도면 값은 고치거나 계산하지 않고 그대로 옮긴다. 치수가 하나도 없으면 못 읽은 것으로 본다 */
+export function parseDrawing(content: string): DrawingFacts | "not-drawing" | null {
+  const j = readJson(content);
+  if (!j) return null;
+  if (j.kind === "photo" || j.kind === "other") return "not-drawing";
+  if (j.kind !== "drawing" || !Array.isArray(j.dims)) return null;
+  const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? maskContacts(String(v).trim().slice(0, 60)) : "");
+  const dims = (j.dims as Record<string, unknown>[])
+    .map((d) => ({ part: str(d?.part) || "위치 확인 필요", value: str(d?.value) }))
+    .filter((d) => /\d/.test(d.value))
+    .slice(0, 16);
+  if (!dims.length) return null;
+  return {
+    rows: [{ part: "품명", value: str(j.name) }, { part: "모 재질", value: str(j.material) }, { part: "수량", value: str(j.quantity) }, ...dims],
+    notes: (Array.isArray(j.notes) ? j.notes : []).map(str).filter(Boolean).slice(0, 6),
+    checked: false,
+  };
+}
+
 /** 실패하면 빈 문자열 — 부르는 쪽은 규칙만으로 이어 간다 */
-async function chat(model: string, messages: unknown[], timeout: number, format?: object): Promise<string> {
+async function chat(model: string, messages: unknown[], timeout: number, format: object, temperature: number): Promise<string> {
   const key = process.env.HASA_API_KEY?.trim();
   if (!key) return "";
   try {
     const r = await fetch(URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, temperature: 0.2, max_tokens: 2500, messages, response_format: format }),
+      body: JSON.stringify({ model, temperature, max_tokens: 2500, messages, response_format: format }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(timeout),
@@ -94,14 +141,10 @@ async function chat(model: string, messages: unknown[], timeout: number, format?
 }
 
 export const consultWithHasa = async (system: string, messages: ChatMessage[]) =>
-  parseAnswer(await chat(TEXT_MODEL, [{ role: "system", content: system }, ...messages], 45000, ANSWER_FORMAT));
+  parseAnswer(await chat(TEXT_MODEL, [{ role: "system", content: system }, ...messages], 45000, ANSWER_FORMAT, 0.2));
 
-export const readPhotoWithHasa = async (prompt: string, dataUrl: string) =>
-  parsePhoto(
-    await chat(
-      PHOTO_MODEL,
-      [{ role: "user", content: [{ type: "image_url", image_url: { url: dataUrl } }, { type: "text", text: prompt }] }],
-      30000,
-      PHOTO_FORMAT,
-    ),
-  );
+const readImage = (model: string, prompt: string, dataUrl: string, format: object) =>
+  chat(model, [{ role: "user", content: [{ type: "image_url", image_url: { url: dataUrl } }, { type: "text", text: prompt }] }], 30000, format, 0);
+
+export const readPhotoWithHasa = async (prompt: string, dataUrl: string) => parsePhoto(await readImage(PHOTO_MODEL, prompt, dataUrl, PHOTO_FORMAT));
+export const readDrawingWithHasa = async (prompt: string, dataUrl: string) => parseDrawing(await readImage(DRAWING_MODEL, prompt, dataUrl, DRAWING_FORMAT));

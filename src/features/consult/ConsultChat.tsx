@@ -1,64 +1,116 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { company } from "@/data/company";
 import { checkFile, processPhoto } from "@/features/admin/imageProcess";
-import { sendConsult } from "@/services/consultService";
-import { knownOf } from "./engine";
+import { asset } from "@/lib/asset";
+import { ConsultError, sendConsult, type ConsultInput } from "@/services/consultService";
+import { DrawingCheck } from "./DrawingCheck";
+import { buildRequest, buildReview, knownOf } from "./engine";
 import { emptyState, type ChatMessage, type ConsultResponse } from "./types";
 
-type Line = { id: number; who: "customer" | "company"; text: string; photo?: string };
+type Line = { id: number; who: "customer" | "company"; text: string; image?: string };
+type Kind = "text" | "photo" | "drawing";
 
-const HELLO: Line = { id: 0, who: "company", text: "안녕하세요. 브러쉬 기술 상담 AI입니다. 재질, 수명, 세척제, 가격이 달라지는 이유까지 무엇이든 물어보세요." };
+const HELLO: Line = { id: 0, who: "company", text: "안녕하세요. 도면이 있으면 올려 주세요. 치수를 옮겨 적고 빠진 내용만 여쭤보겠습니다. 도면이 없으면 필요한 브러쉬를 편하게 적어 주세요." };
+const SAMPLES = [
+  { file: "drawing-roll", name: "롤 브러쉬" },
+  { file: "drawing-wheel", name: "휠 브러쉬" },
+  { file: "drawing-strip", name: "스트립 브러쉬" },
+];
+const EXAMPLES = ["도면은 없고, 무 씻는 기계에 들어갈 브러쉬가 필요해요", "돈모 브러쉬 100개 만들려는데 대략 얼마예요?"];
+const WAIT: Record<Kind, string> = { text: "답변을 쓰고 있습니다…", photo: "사진을 살펴보고 있습니다…", drawing: "도면의 치수를 옮겨 적고 있습니다… 10초쯤 걸립니다." };
+
 const toDataUrl = (b: Blob) =>
   new Promise<string>((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(String(r.result));
-    r.onerror = () => rej(new Error("사진을 읽지 못했습니다."));
+    r.onerror = () => rej(new Error("파일을 읽지 못했습니다."));
     r.readAsDataURL(b);
   });
-const EXAMPLES = ["돈모 브러쉬 100개 만들려는데 대략 얼마예요?", "무 씻는 기계 브러쉬는 무슨 재질이 낫죠?", "락스 물로 씻는데 나일론 모가 자꾸 부러져요. 왜 그래요?"];
 
-export function ConsultChat() {
+export function ConsultChat({ onExpired }: { onExpired: () => void }) {
   const [lines, setLines] = useState<Line[]>([HELLO]);
+  const [state, setState] = useState(emptyState);
   const [last, setLast] = useState<ConsultResponse | null>(null);
+  const [drawingImage, setDrawingImage] = useState("");
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState<"" | "text" | "photo">("");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState<Kind | "">("");
   const [error, setError] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const agreeRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
-  const state = last?.state ?? emptyState;
-  // 첫 인사는 빼고 지금까지의 대화를 함께 보낸다
-  const history = lines.slice(1).map((l): ChatMessage => ({ role: l.who === "customer" ? "user" : "assistant", content: l.text }));
+  const started = lines.length > 1;
 
   useEffect(() => {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, busy]);
 
-  function add(r: ConsultResponse, mine: { text: string; photo?: string }) {
-    const added: Line[] = [
-      { id: nextId.current++, who: "customer", ...mine },
-      ...r.messages.map((m): Line => ({ id: nextId.current++, who: "company", text: m })),
-    ];
+  useEffect(() => {
+    if (!started) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [started]);
+
+  async function turn(input: ConsultInput, mine: { text: string; image?: string }) {
+    // 첫 인사는 빼고 지금까지의 대화를 함께 보낸다
+    const history = lines.slice(1).map((l): ChatMessage => ({ role: l.who === "customer" ? "user" : "assistant", content: l.text }));
+    const r = await sendConsult(input, state, history);
+    const added: Line[] = [{ id: nextId.current++, who: "customer", ...mine }, ...r.messages.map((m): Line => ({ id: nextId.current++, who: "company", text: m }))];
     setLines((l) => [...l, ...added]);
     setLast(r);
+    // 답을 기다리는 동안 고객이 고친 도면 값은 덮어쓰지 않는다
+    const fresh = r.newDrawing === true;
+    setState((cur) => ({ ...r.state, drawing: fresh ? r.state.drawing : cur.drawing }));
+    if (fresh && mine.image) setDrawingImage(mine.image);
   }
 
-  async function sendPhoto(file: File | undefined) {
+  function fail(e: unknown, fallback: string) {
+    if (e instanceof ConsultError && e.status === 401) onExpired();
+    setError(e instanceof ConsultError ? e.message : fallback);
+  }
+
+  async function sendFile(kind: "photo" | "drawing", file: File | undefined, sample = false) {
     if (!file || busy) return;
+    if (!sample && !agreed) {
+      setError("먼저 파일을 외부 AI로 보내는 데 동의해 주세요.");
+      agreeRef.current?.focus();
+      return;
+    }
+    if (file.type === "application/pdf") return setError("PDF는 아직 읽지 못합니다. 도면 화면을 캡처해 JPG나 PNG로 올려 주세요.");
     const bad = checkFile(file);
     if (bad) return setError(bad);
     setError("");
-    setBusy("photo");
+    setBusy(kind);
     try {
-      // 브라우저에서 줄이고 다시 그려 위치정보를 지운 뒤 보낸다
-      const photo = await toDataUrl((await processPhoto(file)).w800);
-      add(await sendConsult({ photo }, state, history), { text: "사진을 올렸습니다.", photo });
+      // 브라우저에서 다시 그려 위치정보를 지운 뒤 보낸다. 도면은 작은 숫자가 보이게 크게 보낸다
+      const p = await processPhoto(file);
+      if (kind === "drawing") {
+        const drawing = await toDataUrl(p.w1600);
+        await turn({ drawing }, { text: sample ? "예시 도면을 올렸습니다." : "도면을 올렸습니다.", image: drawing });
+      } else {
+        const photo = await toDataUrl(p.w800);
+        await turn({ photo }, { text: "사진을 올렸습니다.", image: photo });
+      }
     } catch (e) {
-      setError(e instanceof Error && e.message.startsWith(file.name) ? e.message : "사진을 보내지 못했습니다. 잠시 뒤 다시 올려 주세요.");
+      fail(e, e instanceof Error && e.message.startsWith(file.name) ? e.message : "파일을 보내지 못했습니다. 잠시 뒤 다시 올려 주세요.");
     } finally {
       setBusy("");
+    }
+  }
+
+  async function sendSample(file: string) {
+    if (busy) return;
+    try {
+      const r = await fetch(asset(`/images/samples/${file}.webp`));
+      if (!r.ok) throw new Error();
+      await sendFile("drawing", new File([await r.blob()], `${file}.webp`, { type: "image/webp" }), true);
+    } catch {
+      setError("예시 도면을 불러오지 못했습니다. 다시 눌러 주세요.");
     }
   }
 
@@ -73,11 +125,11 @@ export function ConsultChat() {
     setError("");
     setBusy("text");
     try {
-      add(await sendConsult({ text: t }, state, history), { text: t });
+      await turn({ text: t }, { text: t });
       setText("");
-    } catch {
+    } catch (e) {
       setText(t);
-      setError("답변을 받지 못했습니다. 적은 내용은 그대로 있으니 다시 보내 주세요.");
+      fail(e, "답변을 받지 못했습니다. 적은 내용은 그대로 있으니 다시 보내 주세요.");
     } finally {
       setBusy("");
       inputRef.current?.focus();
@@ -85,36 +137,77 @@ export function ConsultChat() {
   }
 
   function restart() {
-    if (!window.confirm("지금까지의 대화를 지우고 처음부터 시작할까요?")) return;
+    if (!window.confirm("지금까지의 대화와 도면을 지우고 처음부터 시작할까요?")) return;
     setLines([HELLO]);
+    setState(emptyState);
     setLast(null);
+    setDrawingImage("");
     setText("");
     setError("");
     inputRef.current?.focus();
   }
 
   const known = knownOf(state);
+  const choices = started ? (last?.choices ?? []) : EXAMPLES;
+
+  const upload = (kind: "photo" | "drawing", label: string, cls: string) => (
+    <label className={`btn ${cls} consult__upload`} data-busy={Boolean(busy)}>
+      <input
+        type="file"
+        name={kind}
+        accept={kind === "drawing" ? "image/*,application/pdf" : "image/*"}
+        className="sr-only"
+        disabled={Boolean(busy)}
+        onChange={(e) => {
+          void sendFile(kind, e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      {busy === kind ? "읽는 중…" : label}
+    </label>
+  );
 
   return (
     <div className="consult">
+      {state.drawing && drawingImage && <DrawingCheck image={drawingImage} facts={state.drawing} onChange={(drawing) => setState((s) => ({ ...s, drawing }))} />}
       <div className="consult__main">
-        <div className="consult__log" ref={logRef} role="log" aria-label="상담 대화" tabIndex={0}>
+        {!started && (
+          <section className="consult__samples" aria-labelledby="samples-title">
+            <h2 id="samples-title" className="h3">
+              예시 도면으로 먼저 해 보기
+            </h2>
+            <p className="small muted">시험용으로 새로 그린 도면입니다. 실제 거래처 도면이 아닙니다.</p>
+            <ul role="list">
+              {SAMPLES.map((s) => (
+                <li key={s.file}>
+                  <button type="button" onClick={() => void sendSample(s.file)} disabled={Boolean(busy)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={asset(`/images/samples/${s.file}.webp`)} alt="" width={1600} height={1100} />
+                    {s.name} 도면 올리기
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="consult__log" data-started={started} ref={logRef} role="log" aria-label="상담 대화" tabIndex={0}>
           {lines.map((l) => (
             <p key={l.id} className={`consult__line consult__line--${l.who}`}>
               <span className="sr-only">{l.who === "customer" ? "나: " : "상담: "}</span>
-              {l.photo && (
+              {l.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="consult__photo" src={l.photo} alt="내가 올린 사진" width={240} height={180} />
+                <img className="consult__photo" src={l.image} alt="내가 올린 파일" width={240} height={165} />
               )}
               {l.text}
             </p>
           ))}
-          {busy && <p className="consult__line consult__line--company muted">{busy === "photo" ? "사진을 살펴보고 있습니다…" : "답변을 쓰고 있습니다…"}</p>}
+          {busy && <p className="consult__line consult__line--company muted">{WAIT[busy]}</p>}
         </div>
 
-        {(lines.length === 1 || (last && last.choices.length > 0)) && (
-          <ul role="list" className="consult__examples" aria-label={lines.length === 1 ? "질문 예시" : "답변 보기"}>
-            {(lines.length === 1 ? EXAMPLES : (last?.choices ?? [])).map((e) => (
+        {choices.length > 0 && (
+          <ul role="list" className="consult__examples" aria-label={started ? "답변 보기" : "질문 예시"}>
+            {choices.map((e) => (
               <li key={e}>
                 <button type="button" onClick={() => void send(e)} disabled={Boolean(busy)}>
                   {e}
@@ -143,7 +236,7 @@ export function ConsultChat() {
             rows={2}
             maxLength={500}
             autoComplete="off"
-            placeholder="예: 돈모 100개 대략 얼마예요…"
+            placeholder="예: 무 씻는 기계에 달아요. 물만 닿습니다…"
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -152,7 +245,6 @@ export function ConsultChat() {
                 void send(text);
               }
             }}
-            aria-invalid={error ? true : undefined}
             aria-describedby="consult-note"
           />
           {error && (
@@ -160,38 +252,30 @@ export function ConsultChat() {
               {error}
             </p>
           )}
-          <p id="consult-note" className="small muted">
-            AI 답변은 일반적인 기술 정보라 틀릴 수 있고, 최종 사양은 대표가 정합니다. 적은 내용은 답변을 만들기 위해 외부 AI(HASA)로 보내며, 이 사이트에는 저장하지 않습니다. 이름·연락처는 적지 말고, 회사명이나 서류가 보이는 사진은 올리지 마세요.
-          </p>
           <div className="btn-row">
             <button type="submit" className="btn btn--primary" disabled={Boolean(busy)}>
               {busy === "text" ? "보내는 중…" : "메시지 보내기"}
             </button>
-            <label className="btn btn--secondary consult__upload" data-busy={Boolean(busy)}>
-              <input
-                type="file"
-                name="photo"
-                accept="image/*"
-                className="sr-only"
-                disabled={Boolean(busy)}
-                onChange={(e) => {
-                  void sendPhoto(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-              {busy === "photo" ? "사진 보는 중…" : "사진 올리기"}
-            </label>
-            {lines.length > 1 && (
+            {upload("drawing", "도면 올리기", "btn--secondary")}
+            {upload("photo", "사진 올리기", "btn--secondary")}
+            {started && (
               <button type="button" className="btn btn--ghost" onClick={restart} disabled={Boolean(busy)}>
                 처음부터 다시
               </button>
             )}
           </div>
+          <label className="check consult__agree">
+            <input ref={agreeRef} type="checkbox" name="agree" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>내 파일을 외부 AI(HASA)로 보내는 데 동의합니다. 외부로 내보내면 안 되는 도면이 아닙니다.</span>
+          </label>
+          <p id="consult-note" className="small muted">
+            적은 내용도 답변을 만들기 위해 외부 AI로 보냅니다. 이름·연락처는 적지 마세요. 기밀 도면은 올리지 말고 크기만 적은 뒤, 원본은 회사 메일로 보내 주세요.
+          </p>
         </form>
       </div>
 
       <aside className="consult__side" aria-label="정리된 내용">
-        <h2 className="h3">지금까지 정리된 내용</h2>
+        <h2 className="h3">대화로 확인한 내용</h2>
         {known.length ? (
           <dl className="kv">
             {known.map(([k, v]) => (
@@ -202,13 +286,21 @@ export function ConsultChat() {
             ))}
           </dl>
         ) : (
-          <p className="muted">대화를 시작하면 여기에 정리됩니다.</p>
+          <p className="muted">쓰는 곳, 환경, 수량을 말하면 여기에 정리됩니다.</p>
         )}
-        {last?.mode === "rules" && <p className="small muted">AI에 연결하지 못해 정해진 질문으로 진행하고 있습니다.</p>}
-        {last?.state.done && (
+        {last?.mode === "rules" && (
+          <p className="small" role="status">
+            AI에 연결하지 못해 정해진 질문으로 이어 가고 있습니다. 정리된 글은 그대로 쓸 수 있습니다.
+          </p>
+        )}
+        {state.done && (
           <>
-            <CopyBox title="회사에 보낼 글" text={last.request} />
-            {last.state.wantsPrice && <CopyBox title="대표 답장 틀 (시험 화면에만 표시)" text={last.answerForm} />}
+            <CopyBox title="회사에 보낼 글" button="보낼 글 복사" text={buildRequest(state)}>
+              <a className="btn btn--kakao" href={company.kakaoChat} target="_blank" rel="noopener noreferrer">
+                카카오톡 열기
+              </a>
+            </CopyBox>
+            <CopyBox title="대표 검토용 초안" button="초안 복사" text={buildReview(state)} note="시험 운영에서만 보입니다. 실제로 공개할 때는 고객에게 보이지 않고 대표에게만 전달합니다." />
           </>
         )}
       </aside>
@@ -216,28 +308,32 @@ export function ConsultChat() {
   );
 }
 
-function CopyBox({ title, text }: { title: string; text: string }) {
-  const [msg, setMsg] = useState("");
+function CopyBox({ title, button, text, note, children }: { title: string; button: string; text: string; note?: string; children?: React.ReactNode }) {
+  const [copied, setCopied] = useState({ text: "", msg: "" });
   return (
     <section className="consult__copy" aria-label={title}>
       <h3>{title}</h3>
+      {note && <p className="small muted">{note}</p>}
       <pre>{text}</pre>
-      <button
-        type="button"
-        className="btn btn--secondary"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setMsg("복사했습니다.");
-          } catch {
-            setMsg("복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.");
-          }
-        }}
-      >
-        {title.startsWith("대표") ? "답장 틀 복사" : "문의글 복사"}
-      </button>
+      <div className="btn-row">
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              setCopied({ text, msg: "복사했습니다." });
+            } catch {
+              setCopied({ text, msg: "복사하지 못했습니다. 글을 직접 선택해 복사해 주세요." });
+            }
+          }}
+        >
+          {button}
+        </button>
+        {children}
+      </div>
       <p className="small" aria-live="polite">
-        {msg}
+        {copied.text === text ? copied.msg : ""}
       </p>
     </section>
   );

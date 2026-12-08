@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 export function FloatingCta() {
   const pathname = usePathname() ?? "";
   const [show, setShow] = useState(false);
-  const hiddenHere = pathname.includes("/finder") || pathname.includes("/order");
+  const hiddenHere = pathname.includes("/finder") || pathname.includes("/consult") || pathname.includes("/order");
 
   useEffect(() => {
     if (hiddenHere) return;

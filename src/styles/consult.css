@@ -1,4 +1,4 @@
-/* 시험용 대화형 상담 (개발 서버 전용) */
+/* AI 도면 접수 상담 (시험 운영) */
 .consult {
   display: grid;
   gap: var(--space-6);
@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  height: min(56vh, 520px);
+  max-height: min(56vh, 520px);
   padding: var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -114,4 +114,155 @@
 .consult__upload:focus-within {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+.consult__log[data-started="true"] {
+  height: min(56vh, 520px);
+}
+.consult__agree {
+  align-items: flex-start;
+  padding-block: var(--space-2);
+  font-size: var(--fs-sm);
+}
+.consult__agree input {
+  flex: none;
+}
+.consult-gate {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 560px;
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  border: var(--border-1);
+  background: var(--color-bg);
+}
+.consult-gate__row {
+  display: grid;
+  gap: var(--space-2);
+}
+.consult__samples {
+  display: grid;
+  gap: var(--space-2);
+}
+.consult__samples ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+.consult__samples button {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  border: var(--border-1);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.consult__samples button:hover {
+  border-color: var(--black);
+}
+.consult__samples button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.consult__samples img {
+  width: 100%;
+  height: auto;
+}
+.consult__samples button:focus-visible,
+.drawing__image:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* 원본 도면과 읽은 값을 나란히 */
+.drawing {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-1);
+  scroll-margin-top: 110px;
+}
+.drawing__head,
+.drawing__values {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.drawing__image {
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  border: var(--border-1);
+  background: var(--white);
+}
+.drawing__image img {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.drawing__rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.drawing__rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.drawing__rows .input {
+  min-height: var(--tap-min);
+  padding-block: var(--space-2);
+}
+.drawing__value {
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.drawing__sub {
+  font-size: 1rem;
+  font-weight: var(--fw-bold);
+}
+.drawing__notes {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+@media (min-width: 960px) {
+  .drawing {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .drawing__head {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 단계별 상담 페이지의 안내 */
+.consult-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 920px;
+  margin: 0 auto var(--space-7);
+  padding: var(--space-5);
+  border: var(--border-1);
+}
+.consult-link > div {
+  flex: 1 1 320px;
+  min-width: 0;
 }

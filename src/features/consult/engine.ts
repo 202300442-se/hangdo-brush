@@ -1,22 +1,20 @@
-// 대화형 상담 (순수 함수). 답변은 기술 상담 AI가 직접 쓰고(expertTurn), AI에 연결하지 못하면 규칙으로 이어 간다(nextTurn).
-// - 재질을 물으면 사진 없이도 1차 후보부터 답한다(materialAdvice.ts). 최종 결정은 대표.
-// - 가격은 회사가 적어 둔 참고 가격표에 있을 때만 말한다. 없으면 지어내지 않고 대표에게 물어볼 글을 만든다.
-// - 고객이 가격을 거듭 물으면 더 캐묻지 않고 아는 만큼으로 정리한다.
+// 대화형 상담 (순수 함수). 답변은 AI가 쓰고(expertTurn), AI에 연결하지 못하면 정해진 질문으로 이어 간다(nextTurn).
+// - 도면에 있는 값은 묻지 않고, 빠진 것만 묻는다. 읽은 값은 고객이 원본과 확인한다.
+// - 재질은 대표가 정한다. AI의 재질 의견은 '대표 검토용 초안'에만 남긴다.
+// - 가격 액수·납기·인증은 말하지 않는다. 가격을 거듭 물으면 더 캐묻지 않고 대표에게 물어볼 글로 정리한다.
 import { company } from "@/data/company";
 import { materials } from "@/data/materials";
-import { adviseMaterial, CONCERNS, refineByConcern } from "./materialAdvice";
-import { ASKS, FIELDS, type Ask, type ChatMessage, type ConsultState, type ConsultTurn, type ExpertAnswer, type Field, type PhotoFacts, type PriceGuide } from "./types";
+import { CONCERNS, draftMaterial, refineByConcern } from "./materialAdvice";
+import { ASKS, type Ask, type ChatMessage, type ConsultState, type ConsultTurn, type DrawingFacts, type ExpertAnswer, type PhotoFacts } from "./types";
 
 const PRICE = /가격|얼마(?!나\s*(걸|오래|빨리|자주))|견적|단가|비용|금액|최저가/;
 const MATERIAL = /재질|소재|추천|(무슨|어떤)\s*(모|솔|털|브러쉬|브러시)|(뭐|뭘|무엇|어떤\s*게|어느\s*게)[^.?]*(좋|낫|나은|써야|만들)/;
 const UNKNOWN = /모르|몰라|글쎄|아직\s*(안|못)|미정|나중에|없어|없습니다/;
-const PHOTO = /사진|샘플|실물|도면/;
 const QUANTITY = /(\d[\d,]*)\s*(개|ea|본|롤|세트|장)(?![가-힣]*월)/i;
 const SIZE =
   /(?:(?:φ|Ø|파이|외경|지름|길이|폭|내경)\s*)?\d+(?:\.\d+)?\s*[*x×]\s*\d+(?:\.\d+)?(?:\s*(?:mm|cm|m|미터))?|(?:φ|Ø|파이|외경|지름|길이|폭|내경)\s*(?:은|는|이|가)?\s*\d+(?:\.\d+)?\s*(?:mm|cm|미리|센치|센티|미터|m)?|\d+(?:\.\d+)?\s*(?:파이|mm|cm|미리|센치|센티|미터)/gi;
 
 export const asksPrice = (text: string) => PRICE.test(text);
-export const asksMaterial = (text: string) => MATERIAL.test(text);
 
 /** 연락처는 AI에 보내기 전에 지운다 */
 export const maskContacts = (text: string) =>
@@ -43,25 +41,31 @@ export function grounded(value: string | undefined, text: string): string {
 
 const AMOUNT = /\d[\d,.]*\s*(?:원|만\s*원|천\s*원|백\s*원)|몇\s*(?:백|천|만|십만)\s*원|[일이삼사오육칠팔구십백천]+만\s*원/;
 const PROMISE = /(?:납기|제작|배송|납품)[^.\n]*\d+\s*(?:일|주|개월)|\d+\s*(?:일|주|개월)[^.\n]*(?:납품|제작|배송|완성)|인증을?\s*(?:받|보유)/;
+const MATERIAL_NAME = /PP|PBT|PA\d|나일론|nylon|돈모|와이어|항균모|연마사/i;
+const RECOMMEND = /추천|권해|권합|권장|적합|알맞|제격|좋습니다|낫습니다|유리합니다|쓰시면|쓰세요/;
+/** 회사가 책임질 수 없거나 대표가 정할 일인 문장: 가격 액수, 납기, 인증, 재질 권유 */
+const blocked = (x: string) => AMOUNT.test(x) || PROMISE.test(x) || (MATERIAL_NAME.test(x) && RECOMMEND.test(x));
 
-/** AI 답변은 그대로 내보내되, 회사가 책임질 수 없는 문장(가격 액수·납기·인증)만 뺀다 */
+/** AI 답변에서 막을 문장만 빼고 그대로 내보낸다 */
 export function cleanReply(reply: string): string {
   return reply
     .replace(/\*\*|__|^#+\s*/gm, "")
     .replace(/^[-*]\s+/gm, "• ")
     .replace(/[^\S\n]+•\s*/g, "\n• ")
     .split("\n")
-    .map((line) => {
-      const parts = line.match(/.*?(?:[.!?](?=\s|$)|$)/g)?.filter(Boolean) ?? [];
-      return parts.filter((x) => !AMOUNT.test(x) && !PROMISE.test(x)).join("").trim();
-    })
+    .map((line) => (line.match(/.*?(?:[.!?](?=\s|$)|$)/g) ?? []).filter((x) => x && !blocked(x)).join("").trim())
     .filter((line) => line && line !== "•")
     .join("\n")
     .slice(0, 1500);
 }
 
-/** 기술 상담 AI가 답한 차례. 답이 남지 않으면 null → 규칙으로 이어 간다 */
-export function expertTurn(prev: ConsultState, text: string, history: ChatMessage[], ai: ExpertAnswer, guides: PriceGuide[] = []): ConsultTurn | null {
+const rowOf = (d: DrawingFacts | null, part: string) => d?.rows.find((r) => r.part === part)?.value.trim() ?? "";
+const hasDims = (d: DrawingFacts | null) => Boolean(d?.rows.some((r) => !["품명", "모 재질", "수량"].includes(r.part) && r.value.trim()));
+/** 대화나 도면으로 이미 아는가 */
+const knows = (s: ConsultState, k: Ask) => Boolean(s[k] || (k === "quantity" && rowOf(s.drawing, "수량")) || (k === "size" && hasDims(s.drawing)));
+
+/** AI가 답한 차례. 답이 남지 않으면 null → 규칙으로 이어 간다 */
+export function expertTurn(prev: ConsultState, text: string, history: ChatMessage[], ai: ExpertAnswer): ConsultTurn | null {
   const reply = cleanReply(ai.reply);
   if (!reply) return null;
   const s: ConsultState = { ...prev, asked: { ...prev.asked }, pending: "" };
@@ -69,31 +73,30 @@ export function expertTurn(prev: ConsultState, text: string, history: ChatMessag
   const rule = readByRule(text);
   const found = {
     use: grounded(ai.use, said),
+    env: grounded(ai.env, said),
     size: rule.size || grounded(ai.size, said),
     quantity: rule.quantity || grounded(ai.quantity, said),
     due: grounded(ai.due, said),
     problem: grounded(ai.problem, said),
     material: grounded(ai.material, said),
   };
-  for (const k of ["use", "size", "quantity", "due", "problem", "material"] as const) if (found[k]) s[k] = found[k];
+  for (const k of Object.keys(found) as (keyof typeof found)[]) if (found[k]) s[k] = found[k];
   const fixed = prev.photo ? correctedShape(text) : "";
   if (fixed && prev.photo) s.photo = { ...prev.photo, shape: fixed };
-  if (ai.advice.trim()) s.advice = ai.advice.trim().slice(0, 60);
+  const advice = ai.advice.trim();
+  if (advice && !AMOUNT.test(advice)) s.advice = advice.slice(0, 300);
   s.wantsPrice ||= asksPrice(text);
-
-  const messages = [reply];
-  const g = asksPrice(text) || (s.wantsPrice && !findPrice(prev, guides)) ? findPrice(s, guides) : undefined;
-  if (g) messages.push(priceLine(g));
-  s.done = s.wantsPrice || knownOf(s).length >= 3;
-  return { state: s, messages, choices: [] };
+  s.done = Boolean(s.drawing) || s.wantsPrice || knownOf(s).length >= 3;
+  return { state: s, messages: [reply], choices: [] };
 }
 
-const priceLine = (g: PriceGuide) =>
-  `회사 참고 가격대는 개당 ${won(g.low)}~${won(g.high)}원입니다. (기준: ${g.basis}) 조건에 따라 달라지며, 확정 견적은 대표가 확인한 뒤 드립니다.`;
-
-/** 사진에서 읽은 내용을 AI에게 전하는 글 */
+/** 사진·도면에서 읽은 내용을 AI에게 전하는 글 */
 export const photoNote = (f: PhotoFacts) =>
   `[사진을 올렸습니다] ${[f.shape, f.bristle && `모: ${f.bristle}`, f.mount && `고정 부분: ${f.mount}`, f.wear && `상태: ${f.wear}`].filter(Boolean).join(", ")}`;
+export const DRAWING_NOTE = "[도면을 올렸습니다] 읽은 값은 [도면에서 읽은 값]에 있습니다. 도면에 없는 것 가운데 제작에 가장 필요한 것 하나만 물어 주세요.";
+
+export const drawingHello = (d: DrawingFacts) =>
+  `도면에서 ${d.rows.filter((r) => r.value).length}가지를 읽었습니다. 위의 ‘도면에서 읽은 값’ 표가 원본과 맞는지 확인해 주세요. 틀린 값은 바로 고칠 수 있습니다.`;
 
 const SHAPE_WORDS: [RegExp, string][] = [
   [/롤|원통/, "롤(원통) 모양"],
@@ -111,177 +114,148 @@ function correctedShape(text: string): string {
 
 const QUESTION: Record<Ask, string> = {
   use: "무엇을 닦거나 다듬는 데 쓰시나요? 예: 무 세척, 버스 세차, 철판 녹 제거",
-  problem: "가장 신경 쓰이는 점은 무엇인가요? 여기에 따라 모의 굵기와 촘촘한 정도가 달라집니다.",
-  size: "지금 쓰는 브러쉬나 기계가 있으면 ‘사진 올리기’로 보여 주세요. 사진이 없으면 대략적인 크기만 적어도 됩니다.",
+  env: "물이나 세제, 뜨거운 열이 닿나요? 회전수를 아시면 함께 적어 주세요.",
+  problem: "지금 쓰는 브러쉬에서 가장 신경 쓰이는 점은 무엇인가요?",
+  size: "도면이나 사진이 있으면 올려 주세요. 없으면 대략적인 크기만 적어도 됩니다.",
   quantity: "몇 개쯤 필요하신가요?",
 };
 const SIZE_AFTER_PHOTO = "사진만으로는 치수를 알 수 없습니다. 길이와 지름만 대략 알려 주세요. 예: 길이 60cm, 지름 10cm";
-const CHOICES: Partial<Record<Ask, string[]>> = { problem: CONCERNS, size: ["크기는 잘 모르겠어요"], quantity: ["수량은 아직 모르겠어요"] };
-
-const won = (n: number) => new Intl.NumberFormat("ko-KR").format(n);
-
-export function findPrice(s: ConsultState, guides: PriceGuide[]): PriceGuide | undefined {
-  const qty = Number((s.quantity.match(/\d[\d,]*/)?.[0] ?? "").replace(/,/g, ""));
-  if (!qty) return undefined;
-  const text = `${s.use} ${s.size} ${s.material}`;
-  return guides.find((g) => g.keywords.every((k) => text.includes(k)) && qty >= g.minQty && qty <= g.maxQty);
-}
+const CHOICES: Partial<Record<Ask, string[]>> = {
+  env: ["물만 닿아요", "환경은 잘 모르겠어요"],
+  problem: CONCERNS,
+  size: ["크기는 잘 모르겠어요"],
+  quantity: ["수량은 아직 모르겠어요"],
+};
 
 /** 다음 질문을 하나 고르거나, 물을 게 없으면 정리하고 끝낸다 */
-function advance(s: ConsultState, messages: string[], guides: PriceGuide[], again: Ask | "" = "", stop = false): ConsultTurn {
-  const wanted = ASKS.filter((f) => f !== "problem" || (s.wantsMaterial && s.advice));
-  const next = stop ? undefined : wanted.find((f) => !s[f] && ((s.asked[f] ?? 0) === 0 || (f === again && s.asked[f] === 1)));
+function advance(s: ConsultState, messages: string[], again: Ask | "" = "", stop = false): ConsultTurn {
+  const next = stop ? undefined : ASKS.find((f) => !knows(s, f) && ((s.asked[f] ?? 0) === 0 || (f === again && s.asked[f] === 1)));
   if (next) {
     s.asked[next] = (s.asked[next] ?? 0) + 1;
     s.pending = next;
-    s.done = false;
+    s.done = Boolean(s.drawing);
     messages.push(next === "size" && s.photo ? SIZE_AFTER_PHOTO : QUESTION[next]);
     return { state: s, messages, choices: CHOICES[next] ?? [] };
   }
-
   s.pending = "";
   s.done = true;
-  const g = s.wantsPrice ? findPrice(s, guides) : undefined;
-  if (s.advice)
-    messages.push(
-      `정리하면 ${[s.use && `‘${s.use}’ 용도`, s.photo?.shape, s.size].filter(Boolean).join(", ")}이고, 1차 소재 후보는 ${s.advice}입니다. 대표가 ${s.photo ? "사진과 " : ""}사용 목적을 보고 최종 소재와 모 굵기를 정합니다.`,
-    );
-  if (g)
-    messages.push(priceLine(g));
-  else if (s.wantsPrice)
-    messages.push(`${missingOf(s).length ? "모르는 것이 있어도 괜찮습니다. " : ""}지금 아는 내용으로 대표에게 대략적인 가격대를 묻는 글을 만들었습니다. 정리된 글을 ${s.photo ? "사진과 함께 " : ""}카카오톡이나 메일로 보내 주세요.`);
-  else messages.push("상담에 필요한 내용을 정리했습니다. 정리된 글을 카카오톡이나 메일로 보내 주세요.");
+  messages.push(
+    s.wantsPrice
+      ? "모르는 것이 있어도 괜찮습니다. 지금 아는 내용으로 대표에게 대략적인 가격대를 묻는 글을 만들었습니다. 카카오톡이나 메일로 보내 주세요."
+      : "제작 검토에 필요한 내용을 정리했습니다. 정리된 글을 카카오톡이나 메일로 보내 주세요.",
+  );
   return { state: s, messages, choices: [] };
 }
 
 /** AI에 연결하지 못했을 때: 정해진 안내와 질문으로 이어 간다 */
-export function nextTurn(prev: ConsultState, text: string, guides: PriceGuide[] = []): ConsultTurn {
+export function nextTurn(prev: ConsultState, text: string): ConsultTurn {
   const s: ConsultState = { ...prev, asked: { ...prev.asked } };
   const price = asksPrice(text);
-  const material = asksMaterial(text);
-  const rule = readByRule(text);
-  const found = {
-    use: "",
-    size: rule.size,
-    quantity: rule.quantity,
-    due: "",
-    problem: "",
-    material: rule.material,
-  };
+  const material = MATERIAL.test(text);
+  const found = { use: "", env: "", problem: "", ...readByRule(text) };
   const isQuestion = /[?？]\s*$/.test(text) || price || material;
   const p = prev.pending;
   // 사진 모양을 잘못 읽었으면 고객 말로 바로잡는다
   const fixed = prev.photo ? correctedShape(text) : "";
   if (fixed && prev.photo) s.photo = { ...prev.photo, shape: fixed };
-  const offersPhoto = p === "size" && PHOTO.test(text) && !UNKNOWN.test(text) && !found.size && !prev.photo;
 
-  // 방금 물어본 것에 대한 답을 AI가 못 읽었으면 고객 말을 그대로 적는다
-  if (p && !found[p] && !isQuestion && !offersPhoto && !fixed && !UNKNOWN.test(text) && (p !== "quantity" || /\d|[한두세네열]\s*개/.test(text)))
+  // 방금 물어본 것에 대한 답이면 고객 말을 그대로 적는다
+  if (p && !found[p] && !isQuestion && !fixed && !UNKNOWN.test(text) && (p !== "quantity" || /\d|[한두세네열]\s*개/.test(text)) && (p !== "size" || !/사진|도면/.test(text)))
     found[p] = text.trim().slice(0, 80);
 
   const learned = Object.values(found).some(Boolean);
-  for (const k of ["use", "size", "quantity", "due", "problem", "material"] as const) if (found[k]) s[k] = found[k];
+  for (const k of Object.keys(found) as (keyof typeof found)[]) if (found[k]) s[k] = found[k];
+  s.advice = draftMaterial(`${s.use} ${s.problem} ${text}`) || s.advice;
 
   const messages: string[] = [];
+  if (material) messages.push("재질은 사용 목적과 환경을 보고 대표가 직접 정해 제안합니다. 판단에 필요한 것부터 여쭤보겠습니다.");
+  if (price && !prev.wantsPrice)
+    messages.push("맞춤 제작은 맞춤 정장처럼 치수와 쓰임새에 맞춰 새로 만듭니다. 그래서 이름이 같은 브러쉬라도 크기와 모의 양에 따라 가격이 달라집니다.");
   const insisting = price && prev.wantsPrice && !learned && !material;
-  if (material) s.wantsMaterial = true;
-
-  // 1) 재질을 물었으면 사진·치수를 묻기 전에 1차 후보부터 답한다
-  if (s.wantsMaterial && (material || !s.advice)) {
-    const advice = adviseMaterial(`${s.use} ${s.problem} ${text}`, s.material, s.use);
-    if (advice) {
-      s.advice = advice.names;
-      messages.push(advice.message);
-    } else if (material)
-      messages.push(
-        s.use
-          ? "이 용도는 일반적인 후보만으로 고르기 어렵습니다. 문의글로 정리해 드리니 대표에게 바로 물어보세요."
-          : "재질은 무엇을 닦는지에 따라 달라집니다. 쓰는 곳을 알려 주시면 먼저 볼 만한 재질부터 말씀드립니다.",
-      );
-  }
-  // 2) 가격을 처음 물었으면 왜 달라지는지부터
-  if (price && !prev.wantsPrice) {
-    const what = [s.material, s.quantity].filter(Boolean).join(" ");
-    messages.push(
-      `대략적인 가격대가 궁금하시군요. 맞춤 제작은 맞춤 정장처럼 치수와 쓰임새에 맞춰 새로 만듭니다. 그래서 ${what ? `같은 ‘${what}’라도` : "이름이 같은 브러쉬라도"} 크기와 모의 양에 따라 가격이 달라집니다.`,
-    );
-  }
   if (price) s.wantsPrice = true;
-  // 3) 신경 쓰이는 점에 대한 답
-  if (s.advice && found.problem && found.problem !== prev.problem) {
+  if (found.problem) {
     const more = refineByConcern(found.problem);
     if (more) messages.push(more);
   }
   if (fixed) messages.push(`알려 주셔서 감사합니다. ${fixed}으로 고쳐 적었습니다.`);
-  if (offersPhoto) messages.push("메시지 칸 아래 ‘사진 올리기’를 눌러 보여 주세요. 지금 올리기 어려우면 대략적인 크기만 적어 주셔도 됩니다.");
-  if (!messages.length && !price) {
-    if (isQuestion) messages.push("그 부분은 대표가 확인하고 답해야 정확합니다. 문의글을 보낼 때 함께 적어 주세요.");
-  }
-
-  // 사진을 올리기를 기다리는 동안에는 같은 질문을 덧붙이지 않는다
-  if (offersPhoto && (s.asked.size ?? 0) < 2) {
-    s.asked.size = 2;
-    return { state: s, messages, choices: CHOICES.size ?? [] };
-  }
-  return advance(s, messages, guides, isQuestion || learned || fixed ? p : "", insisting);
+  if (!messages.length && isQuestion) messages.push("그 부분은 대표가 확인하고 답해야 정확합니다. 문의글을 보낼 때 함께 적어 주세요.");
+  return advance(s, messages, isQuestion || learned || fixed ? p : "", insisting);
 }
 
-/** 사진을 받은 뒤: 보이는 것을 말하고, 사진으로 알 수 없는 것만 이어서 묻는다 */
-export function photoTurn(prev: ConsultState, facts: PhotoFacts | null | "not-brush", guides: PriceGuide[] = []): ConsultTurn {
+/** 사진을 받은 뒤(규칙): 보이는 것을 말하고, 사진으로 알 수 없는 것만 이어서 묻는다 */
+export function photoTurn(prev: ConsultState, facts: PhotoFacts | null | "not-brush"): ConsultTurn {
   const s: ConsultState = { ...prev, asked: { ...prev.asked } };
   if (facts === "not-brush")
     return { state: s, messages: ["사진에서 브러쉬를 찾지 못했습니다. 브러쉬 전체가 보이게 다시 찍어 올려 주세요. 글로 설명하셔도 됩니다."], choices: [] };
-  if (!facts)
-    return { state: s, messages: ["사진을 읽지 못했습니다. 잠시 뒤 다시 올리거나, 사진은 카카오톡으로 보내고 여기서는 글로 이어 가 주세요."], choices: [] };
+  if (!facts) return { state: s, messages: ["사진을 읽지 못했습니다. 잠시 뒤 다시 올리거나, 사진은 카카오톡으로 보내고 여기서는 글로 이어 가 주세요."], choices: [] };
   s.photo = facts;
   if (!s.size) s.asked.size = 0;
   const seen = [facts.shape, facts.bristle && `모: ${facts.bristle}`, facts.mount && `고정 부분: ${facts.mount}`, facts.wear && `상태: ${facts.wear}`].filter(Boolean);
-  return advance(s, [`사진에서 확인한 내용입니다.\n${seen.map((x) => `• ${x}`).join("\n")}\n다르게 보인 부분이 있으면 말씀해 주세요.`], guides);
+  return advance(s, [`사진에서 확인한 내용입니다.\n${seen.map((x) => `• ${x}`).join("\n")}\n다르게 보인 부분이 있으면 말씀해 주세요.`]);
 }
 
-const LABEL: Record<Field | "material" | "due" | "problem", string> = {
+/** 도면을 받은 뒤(규칙) */
+export function drawingTurn(prev: ConsultState, facts: DrawingFacts | null | "not-drawing"): ConsultTurn {
+  const s: ConsultState = { ...prev, asked: { ...prev.asked } };
+  if (facts === "not-drawing") return { state: s, messages: ["치수가 적힌 도면으로 보이지 않습니다. 실물 사진이면 ‘사진 올리기’를 눌러 주세요."], choices: [] };
+  if (!facts)
+    return { state: s, messages: ["도면을 읽지 못했습니다. 잠시 뒤 다시 올리거나, 크기와 수량을 글로 적어 주세요. 원본 도면은 카카오톡이나 메일로 보내시면 됩니다."], choices: [] };
+  s.drawing = facts;
+  return { ...advance(s, [drawingHello(facts)]), newDrawing: true };
+}
+
+const LABEL = {
   use: "쓰는 곳",
+  env: "사용 환경",
+  problem: "신경 쓰이는 점",
   size: "크기",
   quantity: "수량",
   material: "고객이 말한 소재",
   due: "희망 시기",
-  problem: "신경 쓰이는 점",
-};
+} as const;
 
+/** 대화와 사진으로 확인한 것 (도면 값은 따로 보여 준다) */
 export const knownOf = (s: ConsultState): [string, string][] => [
-  ...(["use", "problem", "size", "quantity", "material", "due"] as const).filter((k) => s[k]).map((k): [string, string] => [LABEL[k], s[k]]),
-  ...(s.advice ? [["1차 소재 후보", s.advice] as [string, string]] : []),
+  ...(Object.keys(LABEL) as (keyof typeof LABEL)[]).filter((k) => s[k]).map((k): [string, string] => [LABEL[k], s[k]]),
   ...(s.photo ? [["사진 확인", [s.photo.shape, s.photo.bristle, s.photo.mount, s.photo.wear].filter(Boolean).join(" / ")] as [string, string]] : []),
 ];
-export const missingOf = (s: ConsultState) => FIELDS.filter((f) => !s[f]).map((f) => LABEL[f]);
+export const missingOf = (s: ConsultState) => ASKS.filter((f) => !knows(s, f)).map((f) => LABEL[f]);
+
+const list = (rows: [string, string][]) => rows.map(([k, v]) => `- ${k}: ${v}`);
 
 /** 고객이 회사에 보내는 글 */
 export function buildRequest(s: ConsultState): string {
   const missing = missingOf(s);
+  const known = knownOf(s);
+  const d = s.drawing;
   return [
-    `[${company.nameKo} ${s.wantsPrice ? "가격대 문의" : "제작 문의"}]`,
-    ...knownOf(s).map(([k, v]) => `- ${k}: ${v}${k === "1차 소재 후보" ? " (상담창 안내, 대표 확인 필요)" : ""}`),
-    ...(missing.length ? [`- 아직 모름: ${missing.join(", ")}`] : []),
+    `[${company.nameKo} ${d ? "도면 제작 검토 의뢰" : s.wantsPrice ? "가격대 문의" : "제작 문의"}]`,
+    ...(d
+      ? [
+          "",
+          `■ 도면에서 읽은 값 (${d.checked ? "고객이 원본과 확인함" : "AI가 읽은 값, 원본과 확인 전"})`,
+          ...list(d.rows.filter((r) => r.value.trim()).map((r) => [r.part || "항목", r.value])),
+          ...d.notes.map((n) => `- 도면 요구사항: ${n}`),
+        ]
+      : []),
+    ...(known.length ? ["", "■ 상담에서 확인한 내용", ...list(known)] : []),
+    ...(missing.length ? ["", `■ 아직 확인하지 못한 것: ${missing.join(", ")}`] : []),
     "",
-    s.wantsPrice
-      ? "확정 견적이 아니라 대략적인 가격대를 알고 싶습니다. 조건에 따라 달라지는 점은 이해하고 있습니다."
-      : "제작 상담을 받고 싶습니다.",
-    ...(s.photo ? ["사진은 이 글과 함께 첨부합니다."] : []),
+    s.wantsPrice ? "확정 견적이 아니라 대략적인 가격대를 알고 싶습니다. 조건에 따라 달라지는 점은 이해하고 있습니다." : "제작 검토를 부탁드립니다.",
+    ...(d ? ["원본 도면을 함께 첨부합니다. 제작은 원본 도면을 기준으로 해 주세요."] : s.photo ? ["사진은 이 글과 함께 첨부합니다."] : []),
     "회신받을 연락처: ",
   ].join("\n");
 }
 
-/** 대표가 숫자만 채워 보내는 답장 틀 */
-export function buildAnswerForm(s: ConsultState): string {
-  const what = [s.material, s.use, s.size, s.quantity].filter(Boolean).join(" / ") || "문의하신 브러쉬";
+/** 대표만 보는 초안: AI 의견과 확인할 것. 고객이 보내는 글에는 들어가지 않는다 */
+export function buildReview(s: ConsultState): string {
   const missing = missingOf(s);
   return [
-    `안녕하세요, ${company.nameKo}입니다.`,
-    `문의 내용: ${what}`,
-    "",
-    "비슷한 제작 기준으로 개당 약 ______원 ~ ______원 정도입니다.",
-    "크기와 모의 양에 따라 달라지며, 확정 견적은 아닙니다.",
-    "",
-    missing.length ? `정확한 견적을 위해 ${missing[0]}만 먼저 알려 주세요. (사진도 좋습니다)` : s.photo ? "보내 주신 사진을 확인한 뒤 정확한 견적을 드리겠습니다." : "사진이나 도면을 보내 주시면 정확한 견적을 드리겠습니다.",
+    "[대표 검토용 초안 · AI가 작성, 검토 전]",
+    `- 소재 의견: ${s.advice || "아직 없음 (쓰는 곳과 환경을 더 들어야 합니다)"}`,
+    `- 고객에게 더 확인할 것: ${missing.join(", ") || "없음"}`,
+    ...(s.drawing && !s.drawing.checked ? ["- 주의: 도면에서 읽은 값을 고객이 아직 확인하지 않았습니다."] : []),
+    ...(s.wantsPrice ? ["- 가격 회신: 비슷한 제작 기준으로 개당 약 ______원 ~ ______원 (확정 견적 아님)"] : []),
+    "최종 소재와 구조는 대표가 정합니다.",
   ].join("\n");
 }
