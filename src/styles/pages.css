@@ -251,6 +251,7 @@
 }
 .app-item {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   padding: var(--space-5);
   border: var(--border-1);
@@ -300,11 +301,16 @@
 }
 .app-item__points {
   margin: 0;
+  list-style: disc;
   padding-left: 1.1em;
   display: grid;
   gap: var(--space-1);
   font-size: var(--fs-sm);
   color: var(--color-text-muted);
+}
+.app-item__points li::marker {
+  font-size: 1.25em;
+  color: var(--color-accent);
 }
 
 /* ---------- Brush type rows ---------- */
@@ -534,26 +540,10 @@
   margin-top: var(--space-8);
 }
 
-/* 회사소개: 대표 인사말 — 브러쉬 사진은 아주 옅은 배경으로 (2026-11-30 피드백) */
+/* 회사소개: 대표 인사말 */
 .ceo {
   position: relative;
   overflow: clip;
-}
-.ceo__bg {
-  position: absolute;
-  top: 50%;
-  right: -6%;
-  width: min(62vw, 820px);
-  aspect-ratio: 3 / 2;
-  opacity: 0.09;
-  transform: translateY(-50%);
-  pointer-events: none;
-  filter: grayscale(1);
-}
-.ceo__bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 .ceo__inner {
   position: relative;
@@ -619,27 +609,35 @@
 .co-hero {
   position: relative;
   overflow: clip;
-  padding-block: calc(var(--header-h) + var(--space-6)) var(--space-8);
-  background: linear-gradient(160deg, #e7e6e3 0%, #f1f0ee 60%, #e9e8e5 100%);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+  color: var(--white);
+  /* 짙은 먹색 위로 로고 초록빛이 오른쪽에서 번지는 그라데이션 */
+  background:
+    radial-gradient(46% 78% at 92% 4%, rgb(124 180 134 / 0.78), transparent 72%),
+    radial-gradient(48% 90% at 78% 108%, rgb(44 98 72 / 0.85), transparent 72%),
+    radial-gradient(34% 62% at 60% 46%, rgb(40 80 52 / 0.5), transparent 75%),
+    linear-gradient(100deg, #0b0f0c 0%, #101812 48%, #1b3322 100%);
 }
-.co-hero__moon {
+.co-hero__waves,
+.ceo__waves {
   position: absolute;
-  top: -30%;
-  right: -10%;
-  width: clamp(420px, 50vw, 860px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
-  mix-blend-mode: multiply;
-  opacity: 0.42;
-  pointer-events: none;
-}
-.co-hero__moon img {
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scale(1.25);
-  filter: grayscale(1);
+  pointer-events: none;
+}
+.co-hero__waves {
+  color: #b9dfbf;
+}
+.ceo__waves {
+  color: var(--green-700);
+  opacity: 0.6;
+  scale: 1 -1;
+}
+@media (max-width: 899px) {
+  .ceo__waves {
+    display: none; /* 좁은 화면에서는 본문과 겹친다 */
+  }
 }
 .co-hero__inner {
   position: relative;
@@ -654,27 +652,24 @@
   letter-spacing: -0.045em;
   color: rgb(17 17 17 / 0.12);
 }
+.co-hero .co-hero__en {
+  color: rgb(255 255 255 / 0.16);
+}
+.co-hero .h1 {
+  color: inherit;
+}
 .co-hero .lead {
-  color: #3d433f;
+  color: rgb(255 255 255 / 0.86);
   max-width: 640px;
 }
 
-/* 대표 인사말: 따뜻한 미색 바탕 + 큰 원 곡선, 제목을 위 경계선 가까이 */
+/* 대표 인사말: 첫 화면과 같은 초록 계열을 아주 옅게 이어 간다 */
 .ceo.section {
   padding-top: var(--space-7);
-  background: #faf8f4;
-}
-.ceo::before {
-  content: "";
-  position: absolute;
-  top: -40%;
-  left: -25%;
-  width: max(80vw, 900px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 120px rgb(0 0 0 / 0.04);
-  pointer-events: none;
+  background:
+    radial-gradient(46% 70% at 100% 0%, rgb(126 178 138 / 0.34), transparent 72%),
+    radial-gradient(50% 70% at 88% 100%, rgb(126 178 138 / 0.16), transparent 74%),
+    linear-gradient(100deg, var(--white) 35%, #f1f6f1 100%);
 }
 .ceo__en {
   color: rgb(17 17 17 / 0.1);
@@ -682,18 +677,6 @@
 }
 .ceo .prose > .h2 {
   margin-top: 0;
-}
-.ceo__bg {
-  opacity: 0.12;
-  mix-blend-mode: multiply;
-}
-@media (max-width: 640px) {
-  .co-hero__moon {
-    top: -10%;
-    right: -45%;
-    width: 110vw;
-    opacity: 0.3;
-  }
 }
 /* 큰 영문 제목은 본문 글자색 규칙보다 우선 (옅은 회색 유지) */
 .ceo .prose .ceo__en {

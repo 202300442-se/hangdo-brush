@@ -3,7 +3,7 @@
 
 export const company = {
   nameKo: "항도제일특수브러쉬",
-  nameEn: "Hangdo Jeil Special Brush",
+  nameEn: "HANGDO JEIL SPECIAL BRUSH",
   ceo: "김종호",
   bizNo: "605-09-77705",
   founded: 1992,

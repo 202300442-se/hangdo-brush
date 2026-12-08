@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
+import { HeroWaves } from "@/components/HeroWaves";
 import { company, history } from "@/data/company";
 import "@/styles/home.css";
 import "@/styles/pages.css";
@@ -14,9 +14,7 @@ export default function CompanyPage() {
   return (
     <>
       <section className="co-hero">
-        <span className="co-hero__moon" aria-hidden="true">
-          <Photo id="wheel-knot-set-b" sizes="(min-width: 900px) 50vw, 90vw" decorative priority />
-        </span>
+        <HeroWaves id="wave-hero" className="co-hero__waves" />
         <div className="container co-hero__inner">
           <p className="co-hero__en" translate="no">
             COMPANY
@@ -27,15 +25,13 @@ export default function CompanyPage() {
             브러쉬 솔루션 기업
           </h1>
           <p className="lead">
-            {company.nameKo}({company.nameEn})는 {company.founded}년부터 산업 현장에 맞춘 브러쉬를 제작해 왔습니다.
+            {company.nameKo}(<span translate="no">{company.nameEn}</span>)는 {company.founded}년부터 산업 현장에 맞춘 브러쉬를 제작해 왔습니다.
           </p>
         </div>
       </section>
 
       <section className="section ceo" aria-labelledby="ceo-title">
-        <div className="ceo__bg" aria-hidden="true">
-          <Photo id="wheel-knot-hangdo-mark" sizes="60vw" decorative />
-        </div>
+        <HeroWaves id="wave-ceo" className="ceo__waves" />
         <div className="container ceo__inner">
           <div className="prose">
             <p className="ceo__en" translate="no">CEO MESSAGE</p>
