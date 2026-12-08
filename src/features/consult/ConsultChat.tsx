@@ -6,6 +6,7 @@ import { checkFile, processPhoto } from "@/features/admin/imageProcess";
 import { asset } from "@/lib/asset";
 import { ConsultError, sendConsult, type ConsultInput } from "@/services/consultService";
 import { DrawingCheck } from "./DrawingCheck";
+import { PdfError, pdfToImage } from "./pdfToImage";
 import { buildRequest, buildReview, knownOf } from "./engine";
 import { emptyState, type ChatMessage, type ConsultResponse } from "./types";
 
@@ -70,6 +71,7 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
   }
 
   function fail(e: unknown, fallback: string) {
+    if (e instanceof PdfError) return setError(e.message);
     if (e instanceof ConsultError && e.status === 401) onExpired();
     setError(e instanceof ConsultError ? e.message : fallback);
   }
@@ -81,17 +83,19 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
       agreeRef.current?.focus();
       return;
     }
-    if (file.type === "application/pdf") return setError("PDF는 아직 읽지 못합니다. 도면 화면을 캡처해 JPG나 PNG로 올려 주세요.");
-    const bad = checkFile(file);
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (isPdf && kind === "photo") return setError("PDF는 ‘도면 올리기’로 올려 주세요.");
+    const bad = isPdf ? null : checkFile(file);
     if (bad) return setError(bad);
     setError("");
     setBusy(kind);
     try {
       // 브라우저에서 다시 그려 위치정보를 지운 뒤 보낸다. 도면은 작은 숫자가 보이게 크게 보낸다
-      const p = await processPhoto(file);
+      const pdf = isPdf ? await pdfToImage(file) : null;
+      const p = await processPhoto(pdf?.image ?? file);
       if (kind === "drawing") {
         const drawing = await toDataUrl(p.w1600);
-        await turn({ drawing }, { text: sample ? "예시 도면을 올렸습니다." : "도면을 올렸습니다.", image: drawing });
+        await turn({ drawing }, { text: sample ? "예시 도면을 올렸습니다." : pdf && pdf.pages > 1 ? `PDF 도면을 올렸습니다. (${pdf.pages}장 중 첫 장만 읽음)` : "도면을 올렸습니다.", image: drawing });
       } else {
         const photo = await toDataUrl(p.w800);
         await turn({ photo }, { text: "사진을 올렸습니다.", image: photo });
@@ -256,7 +260,7 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
             <button type="submit" className="btn btn--primary" disabled={Boolean(busy)}>
               {busy === "text" ? "보내는 중…" : "메시지 보내기"}
             </button>
-            {upload("drawing", "도면 올리기", "btn--secondary")}
+            {upload("drawing", "도면 올리기 (PDF·그림)", "btn--secondary")}
             {upload("photo", "사진 올리기", "btn--secondary")}
             {started && (
               <button type="button" className="btn btn--ghost" onClick={restart} disabled={Boolean(busy)}>
@@ -269,7 +273,7 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
             <span>내 파일을 외부 AI(HASA)로 보내는 데 동의합니다. 외부로 내보내면 안 되는 도면이 아닙니다.</span>
           </label>
           <p id="consult-note" className="small muted">
-            적은 내용도 답변을 만들기 위해 외부 AI로 보냅니다. 이름·연락처는 적지 마세요. 기밀 도면은 올리지 말고 크기만 적은 뒤, 원본은 회사 메일로 보내 주세요.
+            PDF는 첫 장만 읽습니다. 적은 내용도 답변을 만들기 위해 외부 AI로 보냅니다. 이름·연락처는 적지 마세요. 기밀 도면은 올리지 말고 크기만 적은 뒤, 원본은 회사 메일로 보내 주세요.
           </p>
         </form>
       </div>

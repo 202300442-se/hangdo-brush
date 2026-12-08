@@ -166,6 +166,16 @@ describe("AI 답변 걸러내기", () => {
     expect(cleanReply(ok)).toBe(ok);
     expect(cleanReply("세척용이군요. **PP**를 추천합니다. 개당 몇 천 원 수준입니다. 제작은 7일 안에 됩니다.")).toBe("세척용이군요.");
   });
+  it("T-L14 아직 보내지 않은 글을 접수된 것처럼 말하지 않는다", () => {
+    expect(cleanReply("상처가 중요하군요. 정리해서 대표에게 보내 드리겠습니다. 바로 검토에 들어갑니다.")).toBe("상처가 중요하군요.");
+    const ok = "글을 복사해 카카오톡으로 보내 주시면 대표가 검토합니다.";
+    expect(cleanReply(ok)).toBe(ok);
+  });
+  it("T-L15 가격을 묻거나 그만하자고 하면 그 차례의 지시를 더한다", () => {
+    expect(expertPrompt(emptyState, "얼마예요?")).toContain("고객이 가격을 물었다");
+    expect(expertPrompt(emptyState, "그만 얘기하고 알아서 해줘")).toContain("질문하지 않는다");
+    expect(expertPrompt(emptyState, "무 세척이요")).not.toContain("[이번 차례]");
+  });
   it("T-L13 앞 대화를 근거로 정리하고, 고객이 말하지 않은 수량은 버린다", () => {
     const h = [{ role: "user" as const, content: "무 씻는 기계 브러쉬 100개요" }];
     const t = expertTurn(emptyState, "물만 닿아요", h, answer({ reply: "알겠습니다.", use: "무 세척", env: "물", quantity: "200개" }));

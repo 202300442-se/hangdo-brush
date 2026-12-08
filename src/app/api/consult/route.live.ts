@@ -1,5 +1,5 @@
 // 도면 접수·제작 상담 API. 심사용 코드를 넣은 사람만 쓴다. 대화·도면·사진은 저장하지 않는다.
-import { asksPrice, DRAWING_NOTE, drawingHello, drawingTurn, expertTurn, maskContacts, nextTurn, photoNote, photoTurn } from "@/features/consult/engine";
+import { DRAWING_NOTE, drawingHello, drawingTurn, expertTurn, maskContacts, nextTurn, photoNote, photoTurn } from "@/features/consult/engine";
 import { DRAWING_PROMPT } from "@/features/consult/drawingPrompt";
 import { expertPrompt } from "@/features/consult/expertPrompt";
 import { PHOTO_PROMPT } from "@/features/consult/photoPrompt";
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
 
   const text = typeof body.text === "string" ? maskContacts(body.text.trim()) : "";
   if (!text || text.length > 500) return json({ error: "1~500자로 적어 주세요." }, 400);
-  const ai = await consultWithHasa(expertPrompt(prev, asksPrice(text)), [...history, { role: "user", content: text }]);
+  const ai = await consultWithHasa(expertPrompt(prev, text), [...history, { role: "user", content: text }]);
   const turn = ai && expertTurn(prev, text, history, ai);
   return turn ? reply(turn, "ai") : reply(nextTurn(prev, text), "rules");
 }

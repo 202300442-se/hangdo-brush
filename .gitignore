@@ -17,3 +17,6 @@ photos-raw/
 
 # 참고 가격표 (회사 내부 정보 — 공개 저장소에 올리지 않는다)
 price-guide.local.json
+
+# pdf.js 실행 파일 (scripts/copy-pdfjs.mjs가 복사)
+public/pdfjs/

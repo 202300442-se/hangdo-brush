@@ -43,8 +43,10 @@ const AMOUNT = /\d[\d,.]*\s*(?:원|만\s*원|천\s*원|백\s*원)|몇\s*(?:백|�
 const PROMISE = /(?:납기|제작|배송|납품)[^.\n]*\d+\s*(?:일|주|개월)|\d+\s*(?:일|주|개월)[^.\n]*(?:납품|제작|배송|완성)|인증을?\s*(?:받|보유)/;
 const MATERIAL_NAME = /PP|PBT|PA\d|나일론|nylon|돈모|와이어|항균모|연마사/i;
 const RECOMMEND = /추천|권해|권합|권장|적합|알맞|제격|좋습니다|낫습니다|유리합니다|쓰시면|쓰세요/;
-/** 회사가 책임질 수 없거나 대표가 정할 일인 문장: 가격 액수, 납기, 인증, 재질 권유 */
-const blocked = (x: string) => AMOUNT.test(x) || PROMISE.test(x) || (MATERIAL_NAME.test(x) && RECOMMEND.test(x));
+/** 아직 보내지 않았는데 접수된 것처럼 들리는 말 */
+const AS_IF_SENT = /(?:보내|전달해?|접수해?)\s*드리(?:겠|니|며|고)|전달하겠|접수(?:되었|됐|했|하겠)|(?:검토|제작)에\s*(?:들어|반영하겠)/;
+/** 회사가 책임질 수 없거나 대표가 정할 일인 문장: 가격 액수, 납기, 인증, 접수 약속, 재질 권유 */
+const blocked = (x: string) => AMOUNT.test(x) || PROMISE.test(x) || AS_IF_SENT.test(x) || (MATERIAL_NAME.test(x) && RECOMMEND.test(x));
 
 /** AI 답변에서 막을 문장만 빼고 그대로 내보낸다 */
 export function cleanReply(reply: string): string {
