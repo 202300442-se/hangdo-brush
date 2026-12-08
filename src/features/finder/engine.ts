@@ -47,16 +47,16 @@ export function neededInfo(a: FinderAnswers): NeededInfo[] {
 export function reviewPoints(a: FinderAnswers): string[] {
   const p: string[] = [];
   const env = new Set(a.environments);
-  if (env.has("food")) p.push("식품 직접 접촉 — 위생 기준과 소재 적합성 검토 대상");
-  if (env.has("water")) p.push("물 사용 — 모와 몸체의 내수성 검토 대상");
-  if (env.has("chemical")) p.push("세제·약품 사용 — 내약품성 검토 대상 (약품 이름과 농도를 알려주시면 좋습니다)");
-  if (env.has("heat")) p.push("고온 환경 — 모 소재와 고정 방식의 내열성 검토 대상");
-  if (env.has("oil")) p.push("기름·절삭유 — 모 소재의 내유성 검토 대상");
-  if (a.sensitivity === "delicate") p.push("표면 손상 불가 — 모 굵기·강도와 접촉 압력 검토 대상");
-  if (a.sensitivity === "strong") p.push("강한 연마 필요 — 연마력과 모 마모 수명의 균형 검토 대상");
-  if (a.method === "existing") p.push("기존 브러쉬 교체·개선 — 현재 브러쉬의 문제(마모·모 빠짐·성능)를 먼저 확인");
-  if (a.method === "new-line") p.push("신규 설비 — 설비 설계 단계에서 브러쉬 치수·장착 방식을 함께 정하면 유리");
-  if (known(a.materialWish)) p.push(`희망 소재 "${a.materialWish.trim()}" — 공정 조건에 맞는지 대표가 검토 후 제안`);
+  if (env.has("food")) p.push("식품 직접 접촉: 위생 기준과 소재 적합성 검토 대상");
+  if (env.has("water")) p.push("물 사용: 모와 몸체의 내수성 검토 대상");
+  if (env.has("chemical")) p.push("세제·약품 사용: 내약품성 검토 대상 (약품 이름과 농도를 알려주시면 좋습니다)");
+  if (env.has("heat")) p.push("고온 환경: 모 소재와 고정 방식의 내열성 검토 대상");
+  if (env.has("oil")) p.push("기름·절삭유: 모 소재의 내유성 검토 대상");
+  if (a.sensitivity === "delicate") p.push("표면 손상 불가: 모 굵기·강도와 접촉 압력 검토 대상");
+  if (a.sensitivity === "strong") p.push("강한 연마 필요: 연마력과 모 마모 수명의 균형 검토 대상");
+  if (a.method === "existing") p.push("기존 브러쉬 교체·개선: 현재 브러쉬의 문제(마모·모 빠짐·성능)를 먼저 확인");
+  if (a.method === "new-line") p.push("신규 설비: 설비 설계 단계에서 브러쉬 치수·장착 방식을 함께 정하면 유리");
+  if (known(a.materialWish)) p.push(`희망 소재 "${a.materialWish.trim()}": 공정 조건에 맞는지 대표가 검토 후 제안`);
   return p;
 }
 
@@ -79,7 +79,7 @@ export function similarApplications(a: FinderAnswers, list?: Application[]) {
 export function buildBrief(a: FinderAnswers, list?: Application[]): DevBrief {
   const goal = goalText(a);
   const target = a.target.trim();
-  const headline = `${target} — ${goal}${known(a.outcome) ? ` (${a.outcome.trim()})` : ""}용 브러쉬 개발 의뢰`;
+  const headline = `${target} ${goal}${known(a.outcome) ? ` (${a.outcome.trim()})` : ""}용 브러쉬 개발 의뢰`;
 
   const k: [string, string][] = [
     ["작업 목적", goal],

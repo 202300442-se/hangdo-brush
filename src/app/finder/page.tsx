@@ -5,7 +5,7 @@ import "@/styles/consult.css";
 import "@/styles/finder.css";
 
 export const metadata: Metadata = {
-  title: "AI 제작상담 — 브러쉬 이름을 몰라도 괜찮습니다",
+  title: "AI 제작상담 · 브러쉬 이름을 몰라도 괜찮습니다",
   description:
     "해결하려는 문제와 작업 환경을 단계별로 답하면, 대표가 바로 검토할 수 있는 브러쉬 개발 의뢰서를 정리해 드립니다.",
 };

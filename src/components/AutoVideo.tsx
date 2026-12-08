@@ -31,7 +31,7 @@ export function AutoVideo({ id, title }: { id: string; title: string }) {
       {autoplay !== null && (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
-          title={`${title} — 설비 영상 (소리 없음)`}
+          title={`${title} · 설비 영상 (소리 없음)`}
           loading="lazy"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           referrerPolicy="strict-origin-when-cross-origin"

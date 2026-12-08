@@ -70,7 +70,7 @@ export default function Home() {
             </p>
             <Link href="/company/" className="circle-link">
               <span className="circle-link__text">VIEW MORE</span>
-              <span className="sr-only"> — 회사소개 자세히 보기</span>
+              <span className="sr-only">, 회사소개 자세히 보기</span>
               <svg className="circle-link__arrow" width="44" height="12" viewBox="0 0 44 12" aria-hidden="true" focusable="false">
                 <path d="M0 6h42M37 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
               </svg>
@@ -130,7 +130,7 @@ export default function Home() {
           </h2>
           <Link href="/products/" className="circle-link">
             <span className="circle-link__text">VIEW MORE</span>
-            <span className="sr-only"> — 브러쉬·제품 보기</span>
+            <span className="sr-only">, 브러쉬·제품 보기</span>
             <svg className="circle-link__arrow" width="44" height="12" viewBox="0 0 44 12" aria-hidden="true" focusable="false">
               <path d="M0 6h42M37 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
             </svg>

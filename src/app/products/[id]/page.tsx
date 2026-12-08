@@ -51,7 +51,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <dl className="pdp__facts">
                 <div>
                   <dt>제작 방식</dt>
-                  <dd>주문 제작 — 공정에 맞춰 치수·모 소재·밀도를 정합니다</dd>
+                  <dd>공정에 맞춰 치수·모 소재·밀도를 정하는 주문 제작</dd>
                 </div>
                 <div>
                   <dt>소재·사양</dt>

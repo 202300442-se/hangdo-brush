@@ -7,7 +7,7 @@ import "@/styles/order.css";
 
 export const metadata: Metadata = {
   title: "주문조회",
-  description: "거래처 전용 — 주문번호와 조회 코드로 제작 진행 현황을 확인합니다.",
+  description: "거래처 전용 페이지. 주문번호와 조회 코드로 제작 진행 현황을 확인합니다.",
   robots: { index: false },
 };
 

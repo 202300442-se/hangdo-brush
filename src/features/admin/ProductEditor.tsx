@@ -173,7 +173,7 @@ export function ProductEditor({ db, product, nextSort, onClose }: Props) {
           <button type="button" className="btn btn--ghost admin-back" onClick={() => onClose()}>
             ← 목록으로
           </button>
-          <h1 className="h2">{product ? "제품 편집" : saved ? "새 제품 — 사진 올리기" : "새 제품 추가"}</h1>
+          <h1 className="h2">{product ? "제품 편집" : saved ? "새 제품 · 사진 올리기" : "새 제품 추가"}</h1>
         </div>
         {saved && published && (
           <a className="btn btn--ghost" href={`/products/${id}/`} target="_blank" rel="noopener">

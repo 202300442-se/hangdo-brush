@@ -103,7 +103,7 @@ export default function CompanyPage() {
           </div>
           <div className="loc__map">
             <iframe
-              title={`${company.nameKo} 위치 지도 — ${company.address}`}
+              title={`${company.nameKo} 위치 지도: ${company.address}`}
               src={`https://www.google.com/maps?q=${encodeURIComponent(company.address)}&hl=ko&z=16&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

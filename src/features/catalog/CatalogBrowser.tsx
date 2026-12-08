@@ -72,7 +72,7 @@ export function CatalogBrowser({ products: catalogProducts }: { products: Catalo
       </div>
 
       <p className="catalog__status small muted" aria-live="polite">
-        {current ? `${current.name} — ${current.summary}. ` : ""}
+        {current ? `${current.name}: ${current.summary}. ` : ""}
         {view.total > 0 ? `${view.total}개 제품 · ${view.page} / ${view.pageCount}쪽` : ""}
       </p>
 

@@ -35,7 +35,7 @@ export function buildMailto(summary: string): string {
   const subject = `[개발 의뢰] ${company.nameKo} 브러쉬 개발 문의`;
   const body =
     summary.length > 1500
-      ? `${summary.slice(0, 1400)}\n\n(이하 생략 — 홈페이지에서 '의뢰서 복사' 후 붙여 넣어 주세요.)`
+      ? `${summary.slice(0, 1400)}\n\n(이하 생략. 홈페이지에서 '의뢰서 복사' 후 붙여 넣어 주세요.)`
       : summary;
   return `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

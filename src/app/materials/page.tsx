@@ -9,7 +9,7 @@ import "@/styles/pages.css";
 
 export const metadata: Metadata = {
   title: "소재·기술",
-  description: "Nylon, PP, PBT, 항균모, 연마사, 돈모, 스틸·스테인리스·황동 와이어 — 공정 조건에 맞춰 소재를 고르고 자체 설비로 제작합니다.",
+  description: "Nylon, PP, PBT, 항균모, 연마사, 돈모, 스틸·스테인리스·황동 와이어. 공정 조건에 맞춰 소재를 고르고 자체 설비로 제작합니다.",
 };
 
 export default function MaterialsPage() {

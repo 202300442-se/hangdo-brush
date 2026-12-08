@@ -11,7 +11,7 @@ const base = (p: Partial<FinderAnswers>): FinderAnswers => ({ ...emptyAnswers, .
 describe("개발 의뢰서 엔진", () => {
   it("T-U01 가리비 세척 → 의뢰 요약 + 유사 적용 분야 '수산물 세척'", () => {
     const b = buildBrief(base({ goal: "wash", target: "가리비", outcome: "껍질 손상 없이 뻘 제거" }));
-    expect(b.headline).toBe("가리비 — 세척 (껍질 손상 없이 뻘 제거)용 브러쉬 개발 의뢰");
+    expect(b.headline).toBe("가리비 세척 (껍질 손상 없이 뻘 제거)용 브러쉬 개발 의뢰");
     expect(b.similar.map((s) => s.id)).toEqual(["seafood"]);
     expect(b.known).toContainEqual(["대상물", "가리비"]);
   });
@@ -93,7 +93,7 @@ describe("의뢰서 텍스트", () => {
   it("T-U12 요약에 의뢰 요약·필요 정보·대표 제안 문구가 포함된다", () => {
     const s = buildSummary(buildBrief(base({ goal: "wash", target: "버스 차체" })), "", TODAY);
     expect(s).toContain("[항도제일특수브러쉬 브러쉬 개발 의뢰서] 2026-10-20");
-    expect(s).toContain("버스 차체 — 세척용 브러쉬 개발 의뢰");
+    expect(s).toContain("버스 차체 세척용 브러쉬 개발 의뢰");
     expect(s).toContain("아직 확인이 필요한 정보");
     expect(s).toContain("대표가 직접 제안");
   });
