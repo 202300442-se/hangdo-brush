@@ -5,6 +5,7 @@ import { company } from "@/data/company";
 import { checkFile, processPhoto } from "@/features/admin/imageProcess";
 import { asset } from "@/lib/asset";
 import { ConsultError, sendConsult, type ConsultInput } from "@/services/consultService";
+import { dataUrlToBlob, drawingToWebp } from "./drawingImage";
 import { DrawingCheck } from "./DrawingCheck";
 import { PdfError, pdfToImage } from "./pdfToImage";
 import { buildRequest, buildReview, knownOf } from "./engine";
@@ -18,6 +19,7 @@ const SAMPLES = [
   { file: "drawing-roll", name: "롤 브러쉬" },
   { file: "drawing-wheel", name: "휠 브러쉬" },
   { file: "drawing-strip", name: "스트립 브러쉬" },
+  { file: "drawing-conveyor", name: "컨베이어 청소 롤 (조립도)" },
 ];
 const EXAMPLES = ["도면은 없고, 무 씻는 기계에 들어갈 브러쉬가 필요해요", "돈모 브러쉬 100개 만들려는데 대략 얼마예요?"];
 const WAIT: Record<Kind, string> = { text: "답변을 쓰고 있습니다…", photo: "사진을 살펴보고 있습니다…", drawing: "도면의 치수를 옮겨 적고 있습니다… 10초쯤 걸립니다." };
@@ -92,16 +94,30 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
     try {
       // 브라우저에서 다시 그려 위치정보를 지운 뒤 보낸다. 도면은 작은 숫자가 보이게 크게 보낸다
       const pdf = isPdf ? await pdfToImage(file) : null;
-      const p = await processPhoto(pdf?.image ?? file);
       if (kind === "drawing") {
-        const drawing = await toDataUrl(p.w1600);
+        const drawing = await toDataUrl(await drawingToWebp(pdf?.image ?? file));
         await turn({ drawing }, { text: sample ? "예시 도면을 올렸습니다." : pdf && pdf.pages > 1 ? `PDF 도면을 올렸습니다. (${pdf.pages}장 중 첫 장만 읽음)` : "도면을 올렸습니다.", image: drawing });
       } else {
-        const photo = await toDataUrl(p.w800);
+        const photo = await toDataUrl((await processPhoto(file)).w800);
         await turn({ photo }, { text: "사진을 올렸습니다.", image: photo });
       }
     } catch (e) {
-      fail(e, e instanceof Error && e.message.startsWith(file.name) ? e.message : "파일을 보내지 못했습니다. 잠시 뒤 다시 올려 주세요.");
+      fail(e, e instanceof Error && (e.message.startsWith(file.name) || e.message.startsWith("도면")) ? e.message : "파일을 보내지 못했습니다. 잠시 뒤 다시 올려 주세요.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /** 옆으로 누운 스캔 도면을 돌려 다시 읽는다 */
+  async function turnDrawing() {
+    if (busy || !drawingImage) return;
+    setError("");
+    setBusy("drawing");
+    try {
+      const drawing = await toDataUrl(await drawingToWebp(dataUrlToBlob(drawingImage), true));
+      await turn({ drawing }, { text: "도면을 오른쪽으로 돌려 다시 올렸습니다.", image: drawing });
+    } catch (e) {
+      fail(e, "도면을 다시 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
     } finally {
       setBusy("");
     }
@@ -173,7 +189,7 @@ export function ConsultChat({ onExpired }: { onExpired: () => void }) {
 
   return (
     <div className="consult">
-      {state.drawing && drawingImage && <DrawingCheck image={drawingImage} facts={state.drawing} onChange={(drawing) => setState((s) => ({ ...s, drawing }))} />}
+      {state.drawing && drawingImage && <DrawingCheck image={drawingImage} facts={state.drawing} busy={Boolean(busy)} onTurn={() => void turnDrawing()} onChange={(drawing) => setState((s) => ({ ...s, drawing }))} />}
       <div className="consult__main">
         {!started && (
           <section className="consult__samples" aria-labelledby="samples-title">

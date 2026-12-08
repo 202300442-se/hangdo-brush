@@ -71,6 +71,7 @@ export function parsePhoto(content: string): PhotoFacts | "not-brush" | null {
 }
 
 const text60 = { type: "string", maxLength: 60 };
+const text120 = { type: "string", maxLength: 120 };
 const DRAWING_FORMAT = {
   type: "json_schema",
   json_schema: {
@@ -85,12 +86,12 @@ const DRAWING_FORMAT = {
         name: text60,
         dims: {
           type: "array",
-          maxItems: 16,
+          maxItems: 24,
           items: { type: "object", additionalProperties: false, required: ["part", "value"], properties: { part: text60, value: text60 } },
         },
-        material: text60,
+        material: text120,
         quantity: text60,
-        notes: { type: "array", maxItems: 6, items: text60 },
+        notes: { type: "array", maxItems: 6, items: text120 },
       },
     },
   },
@@ -102,11 +103,11 @@ export function parseDrawing(content: string): DrawingFacts | "not-drawing" | nu
   if (!j) return null;
   if (j.kind === "photo" || j.kind === "other") return "not-drawing";
   if (j.kind !== "drawing" || !Array.isArray(j.dims)) return null;
-  const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? maskContacts(String(v).trim().slice(0, 60)) : "");
+  const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? maskContacts(String(v).trim().slice(0, 120)) : "");
   const dims = (j.dims as Record<string, unknown>[])
     .map((d) => ({ part: str(d?.part) || "위치 확인 필요", value: str(d?.value) }))
     .filter((d) => /\d/.test(d.value))
-    .slice(0, 16);
+    .slice(0, 24);
   if (!dims.length) return null;
   return {
     rows: [{ part: "품명", value: str(j.name) }, { part: "모 재질", value: str(j.material) }, { part: "수량", value: str(j.quantity) }, ...dims],

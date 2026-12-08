@@ -38,9 +38,14 @@ describe("제품 카탈로그", () => {
     expect(paginate(items, Number.NaN).page).toBe(1);
   });
 
-  it("T-C05 빈 분류(청소차)는 0개·1쪽 — 빈 결과 안내로 이어짐", () => {
-    const view = paginate(filterProducts(catalogProducts, "sweeper"), 1);
-    expect(view).toMatchObject({ total: 0, page: 1, pageCount: 1, items: [] });
+  it("T-C05 빈 목록은 0개·1쪽 — 빈 결과 안내로 이어짐", () => {
+    expect(paginate(filterProducts([], "sweeper"), 1)).toMatchObject({ total: 0, page: 1, pageCount: 1, items: [] });
     expect(filterProducts(catalogProducts, "all")).toHaveLength(catalogProducts.length);
+  });
+
+  it("T-C06 기존 홈페이지 제품을 옮긴 뒤 9개 분류 모두 제품이 있고, 같은 사진이 두 번 들어가지 않음", () => {
+    for (const c of catalogCategories) expect(filterProducts(catalogProducts, c.id).length, c.name).toBeGreaterThan(0);
+    const ids = catalogProducts.flatMap((p) => p.images.map((i) => i.id));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

@@ -5,6 +5,8 @@
 // TODO: COMPANY EXPERT REVIEW REQUIRED — 분류·제품명은 사진을 보고 추정한 것. 대표 확인 후 관리자 화면에서 고친다.
 // 소재·치수·사양은 사진만으로 알 수 없으므로 적지 않는다.
 
+import { legacyExtraImages, legacyProducts } from "./legacyCatalog";
+
 export type CatalogCategoryId =
   | "knot"
   | "spiral"
@@ -21,7 +23,7 @@ export type CatalogCategory = { id: CatalogCategoryId; name: string; summary: st
 /** 기존 회사 홈페이지 메뉴 순서 그대로 */
 export const catalogCategories: CatalogCategory[] = [
   { id: "abrasive", name: "연마사 브러쉬", summary: "연마 입자가 들어간 모로 표면을 다듬는 브러쉬" },
-  { id: "knot", name: "노트형 롤 브러쉬", summary: "와이어를 꼬아 다발로 심은 브러쉬" },
+  { id: "knot", name: "놋트형 롤 브러쉬", summary: "와이어를 꼬아 다발로 심은 브러쉬" },
   { id: "spiral", name: "스파이럴 롤 브러쉬", summary: "띠 모양 브러쉬를 축에 나선형으로 감은 롤 브러쉬" },
   { id: "strip", name: "스트립 브러쉬", summary: "일자형 채널에 모를 고정한 브러쉬" },
   { id: "carwash", name: "세차솔 브러쉬", summary: "자동 세차 설비에 장착하는 대형 회전 브러쉬" },
@@ -46,7 +48,7 @@ export type CatalogProduct = {
 
 const img = (id: string, alt: string, ratio: number): CatalogImage => ({ id, alt, ratio });
 
-export const catalogProducts: CatalogProduct[] = [
+const baseProducts: CatalogProduct[] = [
   // ---------- 연마사 ----------
   {
     id: "abrasive-roll",
@@ -56,44 +58,44 @@ export const catalogProducts: CatalogProduct[] = [
     featured: true,
     images: [img("roll-abrasive-grey", "회색 연마사 모가 촘촘히 심어진 축 일체형 롤 브러쉬 7개", 1.5)],
   },
-  {
-    id: "abrasive-wheel",
-    category: "abrasive",
-    name: "연마사 휠 브러쉬",
-    summary: "볼트 구멍이 있는 허브에 연마사 모를 방사형으로 심은 휠 브러쉬",
-    images: [img("p-abrasive-wheel-1", "허브에 회색 모를 방사형으로 심은 휠 브러쉬 여러 개가 쌓여 있다", 1.776)],
-  },
 
-  // ---------- 노트형 ----------
+  // ---------- 놋트형 ----------
+  {
+    id: "knot-roll",
+    category: "knot",
+    name: "놋트형 롤 브러쉬",
+    summary: "볼트 구멍이 있는 허브에 꼬임 와이어를 심은 원통형 놋트 브러쉬",
+    images: [img("p-abrasive-wheel-1", "꼬임 와이어를 촘촘히 심은 놋트형 롤 브러쉬 여러 개가 세워져 있다", 1.776)],
+  },
   {
     id: "knot-wide-wheel",
     category: "knot",
-    name: "대형 노트형 휠 브러쉬",
+    name: "대형 놋트형 휠 브러쉬",
     summary: "넓은 폭의 알루미늄 허브에 꼬임 와이어 다발을 촘촘히 심은 브러쉬",
     featured: true,
     images: [
       img("p-knot-wide-1", "알루미늄 허브에 꼬임 와이어를 심은 폭 넓은 휠 브러쉬", 1.333),
-      img("p-knot-wide-2", "폭 넓은 노트형 휠 브러쉬 2개를 비스듬히 본 모습", 1.333),
-      img("p-knot-wide-3", "꼬임 와이어 다발이 촘촘한 노트형 휠 브러쉬 옆면", 1.333),
-      img("p-knot-wide-4", "알루미늄 허브 쪽에서 본 노트형 휠 브러쉬 2개", 1.333),
-      img("p-knot-wide-5", "허브 위에 금속 링을 올려 둔 노트형 휠 브러쉬", 1.333),
-      img("p-knot-wide-6", "노트형 휠 브러쉬를 위에서 내려다본 모습", 0.75),
+      img("p-knot-wide-2", "폭 넓은 놋트형 휠 브러쉬 2개를 비스듬히 본 모습", 1.333),
+      img("p-knot-wide-3", "꼬임 와이어 다발이 촘촘한 놋트형 휠 브러쉬 옆면", 1.333),
+      img("p-knot-wide-4", "알루미늄 허브 쪽에서 본 놋트형 휠 브러쉬 2개", 1.333),
+      img("p-knot-wide-5", "허브 위에 금속 링을 올려 둔 놋트형 휠 브러쉬", 1.333),
+      img("p-knot-wide-6", "놋트형 휠 브러쉬를 위에서 내려다본 모습", 0.75),
     ],
   },
   {
     id: "knot-segment",
     category: "knot",
-    name: "노트형 롤 브러쉬 (조립형)",
-    summary: "노트형 브러쉬 여러 장을 축 방향으로 쌓아 롤로 만드는 형태",
+    name: "놋트형 롤 브러쉬 (조립형)",
+    summary: "놋트형 브러쉬 여러 장을 축 방향으로 쌓아 롤로 만드는 형태",
     images: [
-      img("p-knot-seg-1", "노트형 브러쉬를 쌓아 만든 원통형 롤 4개가 세워져 있다", 0.563),
-      img("p-knot-seg-2", "공장 안에 세워 둔 노트형 원통 롤 브러쉬들", 0.563),
+      img("p-knot-seg-1", "놋트형 브러쉬를 쌓아 만든 원통형 롤 4개가 세워져 있다", 0.563),
+      img("p-knot-seg-2", "공장 안에 세워 둔 놋트형 원통 롤 브러쉬들", 0.563),
     ],
   },
   {
     id: "knot-cylinder",
     category: "knot",
-    name: "노트형 원통 브러쉬",
+    name: "놋트형 원통 브러쉬",
     summary: "꼬임 와이어 다발을 방사형으로 촘촘히 배열한 원통형 브러쉬",
     images: [
       img("roll-knot-wire-top", "꼬임 와이어 다발이 방사형으로 촘촘하게 배열된 원통형 브러쉬", 1.5),
@@ -103,7 +105,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "knot-wheel-set",
     category: "knot",
-    name: "노트형 휠 브러쉬",
+    name: "놋트형 휠 브러쉬",
     summary: "크기와 허브 형태를 달리해 만드는 꼬임 와이어 휠 브러쉬",
     featured: true,
     images: [
@@ -115,7 +117,7 @@ export const catalogProducts: CatalogProduct[] = [
   {
     id: "knot-cup",
     category: "knot",
-    name: "노트형 컵 브러쉬",
+    name: "놋트형 컵 브러쉬",
     summary: "그라인더 등에 장착하는 꼬임 와이어 컵·휠 브러쉬",
     images: [
       img("p-knot-cup-1", "BUSAN KOREA 각인이 있는 꼬임 와이어 컵 브러쉬", 1.456),
@@ -270,6 +272,14 @@ export const catalogProducts: CatalogProduct[] = [
     images: [img("wheel-mixed-wire-nylon", "황동·스틸 와이어와 흰색 합성수지 모로 만든 휠 브러쉬 5종", 1.5)],
   },
 ];
+
+/** 새로 촬영한 제품 + 기존 홈페이지에서 옮긴 제품 (분류 순서대로, 새 제품이 먼저) */
+export const catalogProducts: CatalogProduct[] = catalogCategories.flatMap((c) => [
+  ...baseProducts
+    .filter((p) => p.category === c.id)
+    .map((p) => ({ ...p, images: [...p.images, ...(legacyExtraImages[p.id] ?? [])] })),
+  ...legacyProducts.filter((p) => p.category === c.id),
+]);
 
 export const categoryName = (id: CatalogCategoryId) => catalogCategories.find((c) => c.id === id)?.name ?? id;
 export const productById = (id: string) => catalogProducts.find((p) => p.id === id);

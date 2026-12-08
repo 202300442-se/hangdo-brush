@@ -3,6 +3,7 @@ import { allow, checkToken, codeMatches, makeToken, SESSION_SECONDS } from "@/se
 import { parseAnswer, parseDrawing, parsePhoto } from "@/services/hasaProvider";
 import { asksPrice, buildRequest, buildReview, cleanReply, drawingTurn, expertTurn, grounded, maskContacts, missingOf, nextTurn, photoTurn } from "./engine";
 import { expertPrompt } from "./expertPrompt";
+import { decodeMaterial } from "./materialCode";
 import { emptyState, type DrawingFacts, type ExpertAnswer } from "./types";
 
 const answer = (p: Partial<ExpertAnswer>): ExpertAnswer => ({ reply: "", use: "", env: "", size: "", quantity: "", due: "", problem: "", material: "", advice: "", ...p });
@@ -151,6 +152,21 @@ describe("대화형 상담 규칙 (AI가 끊겼을 때)", () => {
     const s = { ...emptyState, use: "무 세척", photo, asked: { use: 1, env: 1, problem: 1, size: 1 }, pending: "size" as const };
     expect(nextTurn(s, "롤이 아니고 휠이에요").state).toMatchObject({ photo: { shape: "휠(원판) 모양" }, size: "", pending: "size" });
     expect(nextTurn(s, "지름 10cm예요").state).toMatchObject({ photo, size: "지름 10cm" });
+  });
+});
+
+describe("도면의 재질 기호", () => {
+  it("T-D10 612N 같은 나일론 기호를 쉬운 말로 풀고, 모르는 기호는 풀지 않는다", () => {
+    expect(decodeMaterial("#612N×ø2.5, #612N×φ1 웨이브, #66N x 0.8")).toEqual(["나일론 612, 굵기 2.5mm", "나일론 612, 굵기 1mm, 물결모", "나일론 66, 굵기 0.8mm"]);
+    expect(decodeMaterial("SUS304 ø0.3")).toEqual([]);
+    expect(decodeMaterial("#9612N×ø1")).toEqual([]);
+  });
+  it("T-D11 보낼 글에는 원래 표기와 풀이를 함께 남기고, 도면에 적힌 쓰는 곳은 다시 묻지 않는다", () => {
+    const rows = drawing.rows.map((r) => (r.part === "모 재질" ? { ...r, value: "#612N×ø1 웨이브" } : r));
+    const t = drawingTurn(emptyState, { ...drawing, rows, notes: ["컨베이어 벨트와 스치며 320RPM으로 회전"] });
+    expect(t.state).toMatchObject({ use: "컨베이어 (도면에 적힘)", pending: "env" });
+    expect(buildRequest(t.state)).toMatch(/모 재질: #612N×ø1 웨이브[\s\S]*재질 표기 풀이: 나일론 612, 굵기 1mm, 물결모/);
+    expect(buildReview(t.state)).toContain("도면 지정 재질: #612N×ø1 웨이브");
   });
 });
 

@@ -1,5 +1,5 @@
 // 도면 접수·제작 상담 API. 심사용 코드를 넣은 사람만 쓴다. 대화·도면·사진은 저장하지 않는다.
-import { DRAWING_NOTE, drawingHello, drawingTurn, expertTurn, maskContacts, nextTurn, photoNote, photoTurn } from "@/features/consult/engine";
+import { DRAWING_NOTE, drawingHello, drawingTurn, expertTurn, maskContacts, nextTurn, photoNote, photoTurn, withDrawing } from "@/features/consult/engine";
 import { DRAWING_PROMPT } from "@/features/consult/drawingPrompt";
 import { expertPrompt } from "@/features/consult/expertPrompt";
 import { PHOTO_PROMPT } from "@/features/consult/photoPrompt";
@@ -16,8 +16,8 @@ const cut = (v: unknown, n: number) => (typeof v === "string" ? maskContacts(v.s
 function readDrawing(v: unknown): DrawingFacts | null {
   if (!v || typeof v !== "object") return null;
   const d = obj(v);
-  const rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 30).map((r) => ({ part: cut(obj(r).part, 60), value: cut(obj(r).value, 60) }));
-  return { rows, notes: (Array.isArray(d.notes) ? d.notes : []).slice(0, 6).map((n) => cut(n, 60)).filter(Boolean), checked: d.checked === true };
+  const rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 30).map((r) => ({ part: cut(obj(r).part, 60), value: cut(obj(r).value, 120) }));
+  return { rows, notes: (Array.isArray(d.notes) ? d.notes : []).slice(0, 6).map((n) => cut(n, 120)).filter(Boolean), checked: d.checked === true };
 }
 
 /** 브라우저가 들고 있던 상담 내용을 길이와 형식만 확인해 받는다 */
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     if (!isImage(body.drawing)) return json({ error: "도면 파일이 맞지 않습니다. JPG나 PNG로 다시 올려 주세요." }, 400);
     const facts = await readDrawingWithHasa(DRAWING_PROMPT, body.drawing);
     if (!facts || facts === "not-drawing") return reply(drawingTurn(prev, facts), facts ? "ai" : "rules");
-    const seen = { ...prev, drawing: facts };
+    const seen = withDrawing(prev, facts);
     const ai = await consultWithHasa(expertPrompt(seen), [...history, { role: "user", content: DRAWING_NOTE }]);
     const turn = ai && expertTurn(seen, "", history, ai);
     return turn ? reply({ ...turn, messages: [drawingHello(facts), ...turn.messages], newDrawing: true }, "ai") : reply(drawingTurn(prev, facts), "rules");

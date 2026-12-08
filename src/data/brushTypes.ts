@@ -24,7 +24,7 @@ export const brushTypes: BrushType[] = [
   },
   {
     id: "knot",
-    name: "노트형 롤 브러쉬",
+    name: "놋트형 롤 브러쉬",
     structure: "와이어를 꼬아 다발로 심어, 강한 연삭력과 내구성을 가진 롤 브러쉬",
     uses: ["철강 스케일·녹 제거", "강판·코일 표면 처리", "용접 슬래그·비드 정리", "고하중 연속 라인"],
     photo: "roll-knot-wire-side",
@@ -69,11 +69,13 @@ export const brushTypes: BrushType[] = [
     name: "청소차 브러쉬",
     structure: "노면 청소차의 사이드·메인 브러쉬",
     uses: ["도로 노면 청소", "공장·물류 바닥 청소"],
+    photo: "old-70-260651-2",
   },
   {
     id: "special",
     name: "특수 롤 브러쉬",
     structure: "정해진 규격 없이, 공정 조건에 맞춰 처음부터 설계하는 롤 브러쉬",
     uses: ["기존 브러쉬로 해결되지 않는 공정", "설비 신규 구성", "특수 소재·특수 환경"],
+    photo: "old-80-260584-2",
   },
 ];

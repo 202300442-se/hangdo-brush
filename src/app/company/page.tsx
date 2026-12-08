@@ -76,7 +76,6 @@ export default function CompanyPage() {
                 <span className="timeline__year">{h.year}</span>
                 <span className="timeline__title">
                   {h.title}
-                  {"note" in h && <span className="small muted timeline__note">{h.note}</span>}
                 </span>
               </li>
             ))}

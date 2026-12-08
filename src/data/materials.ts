@@ -79,7 +79,7 @@ export const materials: Material[] = [
 
 // 기술 — 회사 사진으로 확인되는 제작 공정만 적는다.
 export const techItems = [
-  { photo: "machine-knot-wheel", title: "꼬임 와이어 식모", desc: "와이어를 꼬아 원판에 차례로 심어 노트형 브러쉬를 만듭니다." },
+  { photo: "machine-knot-wheel", title: "꼬임 와이어 식모", desc: "놋트형 브러쉬를 제작합니다." },
   { photo: "wire-spools", title: "원자재 공급", desc: "와이어 원자재를 보빈에서 설비로 직접 공급합니다." },
   { photo: "core-white-pair-detail", title: "롤 코어 가공", desc: "모를 심을 몸체와 축을 공정 조건에 맞춰 준비합니다." },
 ] as const;

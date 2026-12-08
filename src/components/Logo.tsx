@@ -23,7 +23,7 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
       <LogoMark />
       <span className="logo__text" translate="no">
         <span className="logo__ko">항도제일특수브러쉬</span>
-        <span className="logo__en">HANDO JEIL SPECIAL BRUSH</span>
+        <span className="logo__en">HANGDO JEIL SPECIAL BRUSH</span>
       </span>
     </span>
   );

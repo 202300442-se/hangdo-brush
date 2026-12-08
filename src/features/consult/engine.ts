@@ -5,6 +5,7 @@
 import { company } from "@/data/company";
 import { materials } from "@/data/materials";
 import { CONCERNS, draftMaterial, refineByConcern } from "./materialAdvice";
+import { decodeMaterial } from "./materialCode";
 import { ASKS, type Ask, type ChatMessage, type ConsultState, type ConsultTurn, type DrawingFacts, type ExpertAnswer, type PhotoFacts } from "./types";
 
 const PRICE = /가격|얼마(?!나\s*(걸|오래|빨리|자주))|견적|단가|비용|금액|최저가/;
@@ -62,6 +63,8 @@ export function cleanReply(reply: string): string {
 }
 
 const rowOf = (d: DrawingFacts | null, part: string) => d?.rows.find((r) => r.part === part)?.value.trim() ?? "";
+/** 도면에 적힌 모 재질 기호를 쉬운 말로 푼 것. 모르는 표기면 "" */
+export const materialMeaning = (d: DrawingFacts | null) => decodeMaterial(rowOf(d, "모 재질")).join(" / ");
 const hasDims = (d: DrawingFacts | null) => Boolean(d?.rows.some((r) => !["품명", "모 재질", "수량"].includes(r.part) && r.value.trim()));
 /** 대화나 도면으로 이미 아는가 */
 const knows = (s: ConsultState, k: Ask) => Boolean(s[k] || (k === "quantity" && rowOf(s.drawing, "수량")) || (k === "size" && hasDims(s.drawing)));
@@ -96,6 +99,13 @@ export function expertTurn(prev: ConsultState, text: string, history: ChatMessag
 export const photoNote = (f: PhotoFacts) =>
   `[사진을 올렸습니다] ${[f.shape, f.bristle && `모: ${f.bristle}`, f.mount && `고정 부분: ${f.mount}`, f.wear && `상태: ${f.wear}`].filter(Boolean).join(", ")}`;
 export const DRAWING_NOTE = "[도면을 올렸습니다] 읽은 값은 [도면에서 읽은 값]에 있습니다. 도면에 없는 것 가운데 제작에 가장 필요한 것 하나만 물어 주세요.";
+
+/** 도면을 상담에 붙인다. 도면에 쓰는 곳이 적혀 있으면(지금은 컨베이어만) 다시 묻지 않게 채운다 */
+export const withDrawing = (prev: ConsultState, d: DrawingFacts): ConsultState => ({
+  ...prev,
+  drawing: d,
+  use: prev.use || (/컨베이어|conveyor/i.test([rowOf(d, "품명"), ...d.notes].join(" ")) ? "컨베이어 (도면에 적힘)" : ""),
+});
 
 export const drawingHello = (d: DrawingFacts) =>
   `도면에서 ${d.rows.filter((r) => r.value).length}가지를 읽었습니다. 위의 ‘도면에서 읽은 값’ 표가 원본과 맞는지 확인해 주세요. 틀린 값은 바로 고칠 수 있습니다.`;
@@ -202,8 +212,7 @@ export function drawingTurn(prev: ConsultState, facts: DrawingFacts | null | "no
   if (facts === "not-drawing") return { state: s, messages: ["치수가 적힌 도면으로 보이지 않습니다. 실물 사진이면 ‘사진 올리기’를 눌러 주세요."], choices: [] };
   if (!facts)
     return { state: s, messages: ["도면을 읽지 못했습니다. 잠시 뒤 다시 올리거나, 크기와 수량을 글로 적어 주세요. 원본 도면은 카카오톡이나 메일로 보내시면 됩니다."], choices: [] };
-  s.drawing = facts;
-  return { ...advance(s, [drawingHello(facts)]), newDrawing: true };
+  return { ...advance(withDrawing(s, facts), [drawingHello(facts)]), newDrawing: true };
 }
 
 const LABEL = {
@@ -237,6 +246,7 @@ export function buildRequest(s: ConsultState): string {
           "",
           `■ 도면에서 읽은 값 (${d.checked ? "고객이 원본과 확인함" : "AI가 읽은 값, 원본과 확인 전"})`,
           ...list(d.rows.filter((r) => r.value.trim()).map((r) => [r.part || "항목", r.value])),
+          ...(materialMeaning(d) ? [`- 재질 표기 풀이: ${materialMeaning(d)}`] : []),
           ...d.notes.map((n) => `- 도면 요구사항: ${n}`),
         ]
       : []),
@@ -254,6 +264,7 @@ export function buildReview(s: ConsultState): string {
   const missing = missingOf(s);
   return [
     "[대표 검토용 초안 · AI가 작성, 검토 전]",
+    ...(materialMeaning(s.drawing) ? [`- 도면 지정 재질: ${rowOf(s.drawing, "모 재질")} (${materialMeaning(s.drawing)})`] : []),
     `- 소재 의견: ${s.advice || "아직 없음 (쓰는 곳과 환경을 더 들어야 합니다)"}`,
     `- 고객에게 더 확인할 것: ${missing.join(", ") || "없음"}`,
     ...(s.drawing && !s.drawing.checked ? ["- 주의: 도면에서 읽은 값을 고객이 아직 확인하지 않았습니다."] : []),

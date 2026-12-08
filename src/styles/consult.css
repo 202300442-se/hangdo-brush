@@ -145,10 +145,15 @@
 }
 .consult__samples ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
+}
+@media (min-width: 720px) {
+  .consult__samples ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .consult__samples button {
   display: grid;
@@ -229,6 +234,18 @@
 .drawing__value {
   font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
+}
+/* 재질 기호는 길어서 한 줄을 다 쓴다 */
+.drawing__rows li:has(.drawing__meaning) .input,
+.drawing__meaning {
+  grid-column: 1 / -1;
+}
+.drawing__turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  grid-column: 1 / -1;
 }
 .drawing__sub {
   font-size: 1rem;

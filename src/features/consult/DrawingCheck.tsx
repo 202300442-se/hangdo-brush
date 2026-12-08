@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { decodeMaterial } from "./materialCode";
 import type { DrawingFacts, DrawingRow } from "./types";
 
 /** 도면에서 읽은 값을 원본과 나란히 놓고 고객이 확인·수정한다 */
-export function DrawingCheck({ image, facts, onChange }: { image: string; facts: DrawingFacts; onChange: (d: DrawingFacts) => void }) {
+export function DrawingCheck({ image, facts, busy, onChange, onTurn }: { image: string; facts: DrawingFacts; busy: boolean; onChange: (d: DrawingFacts) => void; onTurn: () => void }) {
   const edit = (i: number, patch: Partial<DrawingRow>) => onChange({ ...facts, checked: false, rows: facts.rows.map((r, n) => (n === i ? { ...r, ...patch } : r)) });
   const ref = useRef<HTMLElement>(null);
   // 새 도면을 읽으면 확인할 표부터 보여 준다
@@ -18,6 +19,12 @@ export function DrawingCheck({ image, facts, onChange }: { image: string; facts:
           도면에서 읽은 값
         </h2>
         <p>AI는 숫자나 위치 이름을 잘못 읽을 수 있습니다. 원본과 하나씩 맞춰 보고, 틀린 값은 칸에서 바로 고쳐 주세요.</p>
+      </div>
+      <div className="drawing__turn">
+        <button type="button" className="btn btn--secondary" onClick={onTurn} disabled={busy}>
+          {busy ? "읽는 중…" : "오른쪽으로 돌려 다시 읽기"}
+        </button>
+        <span className="small muted">도면이 옆으로 누워 있으면 눌러 주세요. 표에서 고친 값은 새로 읽은 값으로 바뀝니다.</span>
       </div>
       <div className="drawing__image" role="region" aria-label="올린 도면 (옆으로 밀어 볼 수 있습니다)" tabIndex={0}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -33,12 +40,17 @@ export function DrawingCheck({ image, facts, onChange }: { image: string; facts:
                 name={`value-${i}`}
                 autoComplete="off"
                 spellCheck={false}
-                maxLength={60}
+                maxLength={120}
                 aria-label={`${r.part || `${i + 1}번째 항목`} 값`}
                 placeholder="도면에 없음…"
                 value={r.value}
                 onChange={(e) => edit(i, { value: e.target.value })}
               />
+              {r.part === "모 재질" && decodeMaterial(r.value).length > 0 && (
+                <p className="drawing__meaning small">
+                  표기 풀이: {decodeMaterial(r.value).join(" / ")}
+                </p>
+              )}
             </li>
           ))}
         </ul>

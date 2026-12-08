@@ -1,7 +1,7 @@
 // 도면 접수 AI의 역할·지식·한계. 답변은 AI가 직접 쓰고, 여기서는 지켜야 할 선만 정한다. 소재 의견은 대표 검토용 초안(advice)에만 쓴다.
 // 소재 지식은 고분자·금속 재료의 일반적인 성질이다. TODO: COMPANY EXPERT REVIEW REQUIRED — 공개 전에 대표 확인
 import { applications } from "@/data/applications";
-import { asksPrice, knownOf, missingOf } from "./engine";
+import { asksPrice, knownOf, materialMeaning, missingOf } from "./engine";
 import type { ConsultState } from "./types";
 
 const KNOWLEDGE = `- PP: 물을 거의 흡수하지 않아 젖어도 강성이 유지된다. 산·알칼리에 강하다. 열에 약하고, 오래 눌리면 나일론보다 눕기 쉽다. 강한 산화제·햇빛에 약하다.
@@ -37,6 +37,7 @@ export function expertPrompt(s: ConsultState, text = ""): string {
 - 물을 것의 우선순위: 무엇을 닦거나 다듬는지 → 물·세제·약품·온도·회전수 → 지금 겪는 문제 → 크기(도면이 없을 때) → 수량 → 희망 시기. 왜 묻는지 짧게 알려 준다.
 - 고객이 모른다고 하면 되묻지 않고 다음으로 넘어간다. 더 물을 것이 없으면 정리된 글을 확인하고 보내 달라고 한다. 고객이 그만 묻자고 하면 질문을 멈춘다.
 - [도면을 올렸습니다], [사진을 올렸습니다]로 시작하는 말은 화면이 보낸 것이다. 인사나 값 되풀이 없이 바로 질문한다. 사진만으로 소재나 치수를 단정하지 않는다.
+- 도면에 모 재질이 적혀 있으면 재질을 다시 묻지 않는다. 도면 요구사항에 회전수나 쓰는 곳이 적혀 있으면 그것도 다시 묻지 않는다.
 - 원인이나 성질을 묻는 질문(왜 부러지는지, 왜 눕는지)에는 재료 지식으로 쉽게 설명한다.
 - 쉬운 존댓말, 1~5문장. 별표(**)나 제목 기호는 쓰지 않는다.
 
@@ -54,7 +55,7 @@ ${KNOWLEDGE}
 
 [회사가 만들어 본 분야] ${applications.map((a) => a.title).join(", ")}
 
-[도면에서 읽은 값] ${d ? [...d.rows.filter((r) => r.value).map((r) => `${r.part}: ${r.value}`), ...d.notes].join(" / ") : "도면 없음"}
+[도면에서 읽은 값] ${d ? [...d.rows.filter((r) => r.value).map((r) => `${r.part}: ${r.value}`), ...(materialMeaning(d) ? [`모 재질 표기의 뜻: ${materialMeaning(d)}`] : []), ...d.notes].join(" / ") : "도면 없음"}
 
 [대화로 확인된 것] ${knownOf(s).map(([k, v]) => `${k}: ${v}`).join(" / ") || "없음"}
 
@@ -63,5 +64,5 @@ ${hintFor(text)}
 [출력] JSON 하나.
 - reply: 고객에게 보낼 답변
 - use(쓰는 곳), env(물·세제·온도·회전수), size, quantity, due, problem, material: 고객이 대화에서 직접 말한 것만 짧게. 새로 말한 것이 없으면 "". 도면 값은 옮기지 않는다.
-- advice: 대표가 볼 소재 의견. "후보: … / 이유: … / 확인할 점: …" 형식으로 짧게. 쓰는 곳을 모르면 "".`;
+- advice: 대표가 볼 소재 의견. "후보: … / 이유: … / 확인할 점: …" 형식으로 짧게. 도면에 모 재질이 지정돼 있으면 새 후보를 내지 말고 "지정 재질: … / 확인할 점: …"만 쓴다. 쓰는 곳을 모르고 지정 재질도 없으면 "".`;
 }
