@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CountUp } from "@/components/CountUp";
 import { HeroWaves } from "@/components/HeroWaves";
 import { company, history } from "@/data/company";
 import "@/styles/home.css";
@@ -69,7 +70,9 @@ export default function CompanyPage() {
           <ol role="list" className="timeline">
             {history.map((h) => (
               <li key={h.year} className="timeline__item">
-                <span className="timeline__year">{h.year}</span>
+                <span className="timeline__year">
+                  <CountUp to={h.year} from={1000} duration={2000} />
+                </span>
                 <span className="timeline__title">
                   {h.title}
                 </span>
