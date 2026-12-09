@@ -71,7 +71,7 @@ export default function CompanyPage() {
             {history.map((h) => (
               <li key={h.year} className="timeline__item">
                 <span className="timeline__year">
-                  <CountUp to={h.year} from={1000} duration={2000} />
+                  <CountUp to={h.year} from={1000} duration={1200} />
                 </span>
                 <span className="timeline__title">
                   {h.title}
